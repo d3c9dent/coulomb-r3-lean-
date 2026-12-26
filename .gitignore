@@ -1,1 +1,7 @@
-/.lake
+/.lake/
+/verification/
+.DS_Store
+__pycache__/
+*.pyc
+*.pdf
+*.tex
