@@ -1,6 +1,6 @@
 name = "CoulombR3"
 version = "0.1.0"
-defaultTargets = ["CoulombR3"]
+defaultTargets = ["CoulombR12"]
 allowNonModules = true
 
 [leanOptions]
@@ -16,3 +16,6 @@ rev = "9f5e3ee2890d150b4b0cd169c90365256c03287b"
 
 [[lean_lib]]
 name = "CoulombR3"
+
+[[lean_lib]]
+name = "CoulombR12"

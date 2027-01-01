@@ -1,0 +1,140 @@
+import CoulombR12.CycleAlign.Root
+
+/-! Only pins reinserted into the forest incur a cell error. -/
+open Set MeasureTheory Filter Function Metric
+open scoped BigOperators Classical ENNReal NNReal Topology Sym2
+open CoulombR3 CoulombR3.Section1 CoulombR3.Section2
+namespace CoulombR12.CycleAlign
+noncomputable section
+set_option maxHeartbeats 2300000
+set_option synthInstance.maxHeartbeats 80000
+
+universe u v
+
+open CoulombR3.Section3 Section2.Particles Diagonal Orbit Coordinates
+open Sync PinMoment Repeat
+open Passages Passages.Angles
+open Coordinates.Range (Scene Order Branch)
+open TreeVolume (Ed Times label scene putTimes put_eq put_out buffer Orientation Related point)
+open Volume (paired tagged Realizes laws)
+open Measured (Data Ready times points)
+open Seeds (internal read graphOf Inner)
+open SingleAnchor (Limit)
+open FirstEquality (power power_plus power_le)
+open scoped CoulombR12.Volume
+attribute [local instance high] Replay.liveEq
+attribute [local irreducible] Pins.Powers.wide Pins.Powers.levels Pins.Powers.fine
+  Coordinates.Range.g Coordinates.Range.R Sync.size Scales.levels Density.move
+variable {n k b : ℕ} {a M d Z D v σ ε η χ β τ : ℝ} {w : Coordinates.Range}
+    {P Q : GroupSystem n} {A : Graph.Settings} {Λ : Finset ℝ} {H : Full n}
+    {x y z₅ : H.verts} {F : FlowData a σ} {cal : Calibration F.base} {J₁ : Set PhasePoint}
+    {o : Bool} {a₀ : Specification.Route w H} {j : Ed a₀.q}
+    {hn : 3 ≤ n} {hc : P.cls = fun _ => 0} {hc' : Q.cls = fun _ => 0}
+    {v₁ v₂ : Times a₀.q} {y₁ y₂ : Phases (Ed a₀.q) × PhasePoint}
+    {L : Volume.Shell a₀.q} {z₁ z₂ : PhasePoint}
+    {ρ s t : ℝ} {i l : Fin n} {C : ℝ}
+open Returns (Weights Threshold returnCondition)
+open Comparison (monitor)
+open CoulombR12.Budget (launch)
+open Monitor (Charge Observation)
+open Reduction (lim)
+variable {W : Weights} {S : Threshold W (Initial.law F.extended)}
+    {m r M₀ : ℕ} {c d₁ D₁ θ : ℝ} {X : Set (State n)}
+
+open CoulombR12.Tree (μ₀ μ₁)
+open Monitor (α₀)
+open SimpleGraph
+open PairStage (Funded Captured)
+open Flight (adjusted)
+open Seeds (Compatible Test)
+open Interior (marks)
+open Admission (ready Active)
+open Allocation (Issued)
+open Monitor (Stopped Targets)
+open CoulombR3.Section4.Marginal (Free)
+open Reduction (labels_inverse card_edges mono_edges sparse_loss)
+variable {w₀ : Targets} {x₀ : Free n} {e f : LocalEdge P} {δ γ : ℝ} {I J : Full n}
+    {i₁ i₂ : ℕ} {E : Finset (Sym2 (Fin n))}
+    (tr : Stopped F w A D Z Λ w₀ hn hc x₀)
+open ChordSection (Info)
+open ChordReturn (scales)
+open Passages (cell cell_spec)
+open CycleStage (Entry)
+open FirstEquality (Known Fixed mem_label fixed_edge)
+open TreeVolume (project)
+open Admission (Eligible)
+open Reduction.Blocks (embedEdge)
+open Spread (removed onEdges)
+variable {p : Pins.Times n} {B : VlasovBackground} {l₀ : Sym2 (Fin n) → LocalEdge P}
+    {j₀ : Sym2 (Fin n)} {J₀ : Pins.Request n} {Y₀ : Set (X × Pins.Times n)}
+open CycleDates (Found dates domain keys)
+open Interior (innerLaw)
+open RootMove (Space recorded)
+open TreeVolume (pack Config)
+open Restriction (localCost)
+open Specification (Seat)
+open Selection (decode)
+variable {obs : Observation F w A D Z Λ (monitor F S c d₁ D₁ m n) β X}
+  {K K₁ K₂ κ : ℝ≥0∞} {ι : Type} [Fintype ι]
+open CycleBill (Point Bound)
+open Specification (omittedIntegral stitch probabilities project_stitch)
+open FirstEquality (Rest)
+variable {u u₁ u₂ : Point obs cal d M ε v η k b a₀ → Prop}
+    (pay : Seeds.Panel F S w cal A Λ β d M ε D Z c d₁ D₁ v 1 C 1 η k b m r M₀ J₁ obs)
+    (info : Info obs cal d M ε v η μ₁ k (b+1) (lim w.g k η) (J₁ ∩ Initial.inner F S n))
+    (caps : 4*w.α < min A.κ (10*A.a))
+    (full : lim w.g k η ≤ b)
+    (pr : Successive.Proper a₀.q.order)
+open Specification (Core twig)
+open Spread (actualLayout record loose side spread)
+open TreeVolume (pinLaw integrate infR spanR)
+open CycleChance (Cover normal)
+variable {pair : a₀.J.verts × a₀.J.verts} {G₀ R Q₁ L₀ Y ξ δ₁ p₀ q₀ : ℝ}
+  {D₀ : Set PhasePoint} {l : ℕ}
+  (ep : 0 < η) (z : Entry obs cal ε η k a₀)
+open CycleSeat (chart ring view radius factor)
+open TreeVolume (actual rate samplePin motion_true phaseDiff)
+open Restoration (castPin)
+open VelocityTest (code)
+open Spread (wave)
+variable (x₁ : Point obs cal d M ε v η k b a₀)
+    {u₀ v₀ : a₀.J.verts} {p₁ q₁ Y₁ Y₂ : ℝ}
+open CycleActual (snap date tree_date date_ok)
+open CycleVisit (coast seeds)
+open CycleShift (sep Aligned NearPath Tame Follows)
+open TreeVolume (lost truth datum)
+open VelocityTest (place rootAt)
+open Spread (stem)
+variable {j₁ : Core a₀.q a₀.J}
+open TreeVolume (Down)
+open Specification (twig_parent)
+
+include obs in
+lemma pp : 0 < (n:ℝ) := by
+  exact_mod_cast lt_of_lt_of_le (by decide : 0 < 3) obs.hn
+
+lemma error (j : Core a₀.q a₀.J) (wn : 0 ≤ Y)
+    (room : lost a₀.q j.val → 2*boxScaleP0 n v ≤ Y) :
+    ‖x₁.y.1 j.val - truth a₀.turn (project a₀.q x₁.p) x₁.paths j.val‖ ≤ Y := by
+  by_cases g : lost a₀.q j.val
+  · exact (TreeVolume.cell_near (boxScaleP0_pos (pp (obs:=obs))) (x₁.rel.free j.val g)).trans (room g)
+  have m := (IntervalPermit.unmarked x₁.z.co x₁.z.plain j.val
+    ((Chords.inside_mem _).mpr j.property)).2
+  rw [x₁.rel.kept _ (not_not.mp g),datum,ite_eq_right (fun h => m h.1),sub_self,norm_zero]
+  exact wn
+
+include pay info caps full in
+lemma align (wn : 0 ≤ Y)
+    (room : ∀ j : Core a₀.q a₀.J, lost a₀.q j.val → 2*boxScaleP0 n v ≤ Y) :
+    Aligned F x₁.paths (code a₀) (start x₁) a₀.twigs a₀.entry Y := by
+  obtain ⟨s,hs,e⟩ := root pay info caps full x₁
+  refine ⟨⟨s,hs,?_⟩,?_⟩
+  · change ‖dev x₁ a₀.entry s‖ ≤ Y
+    rwa [e,norm_zero]
+  intro y h
+  obtain ⟨j,i,e,f⟩ := positions y h
+  refine ⟨project a₀.q x₁.p j.val,tree_date pay info x₁ j,?_⟩
+  exact (congrArg norm (diff x₁ y h i e f)).le.trans (error x₁ j wn (room _))
+
+end
+end CoulombR12.CycleAlign

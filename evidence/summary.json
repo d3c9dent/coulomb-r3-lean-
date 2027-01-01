@@ -1,0 +1,74 @@
+{
+  "modules": {
+    "CoulombR3": 1807,
+    "CoulombR12": 4097
+  },
+  "jobs": 30188,
+  "warnings": {
+    "CoulombR3": 1187,
+    "CoulombR12": 0
+  },
+  "declarations": 59639,
+  "declaration_counts": {
+    "CoulombR3": 26435,
+    "CoulombR12": 33204
+  },
+  "theorems": 43735,
+  "theorem_counts": {
+    "CoulombR3": 19908,
+    "CoulombR12": 23827
+  },
+  "replayed": 59639,
+  "standard_replay": 59588,
+  "skipped": 0,
+  "restored": 51,
+  "auxiliaries": {
+    "unsafe": 4,
+    "partial": 47
+  },
+  "targets": 5314,
+  "printed_axiom_checks": 26,
+  "axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "project_axioms": 0,
+  "main": {
+    "declarations": 35196,
+    "theorems": 26989,
+    "modules": 3893,
+    "r12": 16132,
+    "r3": 19064,
+    "skipped": 0,
+    "unsafe": 0,
+    "partial": 0,
+    "project_axioms": 0
+  },
+  "all_theorems": {
+    "declarations": 55793,
+    "theorems": 43735,
+    "modules": 5901,
+    "r12": 30669,
+    "r3": 25124,
+    "skipped": 0,
+    "unsafe": 0,
+    "partial": 0,
+    "project_axioms": 0
+  },
+  "import_comparison": {
+    "manuscript_modules": 3893,
+    "library_modules": 3894,
+    "owner_changes": 13,
+    "type_changes": 0,
+    "body_changes": 1,
+    "variants_rechecked": 2,
+    "variant_names": [
+      "CoulombR3.Section2.eventually_const_mul_rpow_le"
+    ],
+    "only_in_library": [
+      "CoulombR12.Returns.Unit"
+    ],
+    "only_in_manuscript": []
+  }
+}

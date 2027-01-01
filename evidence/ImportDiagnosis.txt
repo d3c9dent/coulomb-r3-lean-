@@ -1,0 +1,35 @@
+Initial comparison of the main import against the entire library
+
+Different owner counts detected before comparing theorem terms.
+ValueError: Closure differs from index: 35196 declarations, 26989 theorems, 3894 project modules.
+
+First strict comparison (superseded audit driver SHA-256 a484090ea07b0ba3a21e8accf5b26bf54d4d70dbc163e0ee8fef8425fec28ed4)
+start_utc	end_utc	seconds	exit	threads	command	log
+2026-12-31T08:13:30+00:00	2026-12-31T08:14:14+00:00	43.5	1	3	lake env lean --run audit/CompareImports.lean	CompareImports.log
+uncaught exception: Body mismatch CoulombR3.Section2.eventually_const_mul_rpow_le
+
+All differences reported by the diagnostic pass (BODY, INFO and OWNER refer to different checks):
+BODY CoulombR3.Section2.eventually_const_mul_rpow_le CoulombR3.Section2.Remainder CoulombR3.Section2.Paths alphaEq=false
+INFO CoulombR3.Section2.eventually_const_mul_rpow_le CoulombR3.Section2.Remainder CoulombR3.Section2.Paths
+OWNER CoulombR3.Section2.eventually_const_mul_rpow_le CoulombR3.Section2.Remainder CoulombR3.Section2.Paths
+OWNER CoulombR3.Section1.blockLen.eq_1 CoulombR3.Section2.StampPath CoulombR3.Section2.PulseMass
+OWNER CoulombR12.Returns.weighted.eq_1 CoulombR12.Statement.Integral CoulombR12.Returns.Unit
+OWNER CoulombR12.Returns.Chart.gap.eq_1 CoulombR12.Returns.Negative CoulombR12.Launch.Marks
+OWNER CoulombR3.Section2.Sync.labels.congr_simp CoulombR3.Section3.WordsMoment CoulombR3.Section2.ReducePhysical
+OWNER CoulombR3.Section3.TreeVolume.free.eq_1 CoulombR3.Section3.VolumeDensity CoulombR3.Section3.VolumeEdges
+OWNER CoulombR3.Section1.probeLog.eq_1 CoulombR3.Section1.BulkProof CoulombR3.Section1.ProbeSingle
+OWNER CoulombR3.Section3.Restoration.castPin.eq_1 CoulombR3.Section3.VolumeRate CoulombR3.Section3.RestoreShear
+OWNER CoulombR3.Section1.TestGroup.mk.congr_simp CoulombR3.Section1.BulkProof CoulombR3.Section1.ProbeProof
+OWNER CoulombR3.Section1.GroupSystem.qScale.eq_1 CoulombR3.Section2.PulsePhysical CoulombR3.Section2.FanPhysical
+OWNER CoulombR3.Section1.GroupSystem.vRel.eq_1 CoulombR3.Section2.LocalBulk CoulombR3.Section2.FanPhysical
+OWNER CoulombR3.Section2.LocalEdge.initialScale.eq_1 CoulombR3.Section3.PlainFixed CoulombR3.Section3.StartMeasures
+OWNER CoulombR12.Initial.law.eq_1 CoulombR12.Fan.Balls CoulombR12.Initial.Volume
+PROBE declarations=35196 theorems=26989 manuscriptModules=3893 libraryModules=3894 ownerChanges=13
+
+The original R3 modules independently prove the same named theorem at
+CoulombR3/Section2/Remainder.lean:32 and CoulombR3/Section2/Paths.lean:218.
+The final checker compares both full dependency sets and all types. It requires this exact pair
+of proof variants, re-adds each proof in a separate Mathlib-only kernel environment and checks
+its original type and body. It requires identical bodies and constant information everywhere else.
+See audit/CompareImports.lean and evidence/CompareImports.log for the complete check.
+The mathematical source files and earlier kernel replays were unchanged.
