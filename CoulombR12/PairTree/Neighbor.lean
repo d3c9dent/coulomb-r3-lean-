@@ -1,0 +1,119 @@
+import CoulombR12.PairTree.Ledger
+
+/-! Terminality automatically retains an adjacent edge above the growth threshold, even at equality of the stopping test. -/
+open Set MeasureTheory Filter Function Metric
+open scoped BigOperators Classical ENNReal NNReal Topology Sym2
+open CoulombR3 CoulombR3.Section1 CoulombR3.Section2
+namespace CoulombR12.PairTree
+noncomputable section
+set_option maxHeartbeats 2300000
+set_option synthInstance.maxHeartbeats 80000
+
+universe u v
+
+open CoulombR3.Section3 Section2.Particles Diagonal Orbit Coordinates
+open Sync PinMoment Repeat
+open Passages Passages.Angles
+open Coordinates.Range (Scene Order Branch)
+open TreeVolume (Ed Times label scene putTimes put_eq put_out buffer Orientation Related point)
+open Volume (paired tagged Realizes laws)
+open Measured (Data Ready times points)
+open Seeds (internal read graphOf Inner)
+open SingleAnchor (Limit)
+open FirstEquality (power power_plus power_le)
+open scoped CoulombR12.Volume
+attribute [local instance high] Replay.liveEq
+attribute [local irreducible] Pins.Powers.wide Pins.Powers.levels Pins.Powers.fine
+  Coordinates.Range.g Coordinates.Range.R Sync.size Scales.levels Density.move
+variable {n k b : ℕ} {a M d Z D v σ ε η χ β τ : ℝ} {w : Coordinates.Range}
+    {P Q : GroupSystem n} {A : Graph.Settings} {Λ : Finset ℝ} {H : Full n}
+    {x y z₅ : H.verts} {F : FlowData a σ} {cal : Calibration F.base} {J₁ : Set PhasePoint}
+    {o : Bool} {a₀ : Specification.Route w H} {j : Ed a₀.q}
+    {hn : 3 ≤ n} {hc : P.cls = fun _ => 0} {hc' : Q.cls = fun _ => 0}
+    {v₁ v₂ : Times a₀.q} {y₁ y₂ : Phases (Ed a₀.q) × PhasePoint}
+    {L : Volume.Shell a₀.q} {z₁ z₂ : PhasePoint}
+    {ρ s t : ℝ} {i l : Fin n} {C : ℝ}
+open Returns (Weights Threshold returnCondition)
+open Comparison (monitor)
+open Budget (launch)
+open Monitor (Charge Observation)
+open Reduction (lim)
+variable {W : Weights} {S : Threshold W (Initial.law F.extended)}
+    {m r M₀ : ℕ} {c d₁ D₁ θ : ℝ} {X : Set (State n)}
+open VelocityTest (name)
+open Passages.Individual (Isolated)
+open Monitor (Stopped Targets)
+open CoulombR3.Section4.Marginal (Free)
+open Reduction (labels_inverse card_edges mono_edges sparse_loss)
+variable {w₀ : Targets} {x₀ : Free n} {e f : LocalEdge P} {δ γ : ℝ} {I J : Full n}
+    (tr : Stopped F w A D Z Λ w₀ hn hc x₀)
+open Flight (adjusted)
+open Monitor (α₀)
+open CoulombR12.Tree (μ₁)
+open Interior (marks)
+open Admission (ready Active)
+open Seeds (Compatible Test)
+open IntervalMarks (Rich)
+open IntervalRemaining (Sparse)
+open IntervalVolume (Plain)
+open Allocation (Issued)
+open IntervalPool (limit)
+variable {obs : Observation F w A D Z Λ (monitor F S c d₁ D₁ m n) β X}
+    {x₁ : X} (ep : 0 < η) (caps : 4*w.α < min A.κ (10*A.a))
+    (fresh : 4*w.α ≤ α₀)
+
+open PairStage (Entry Captured Lone)
+open OtherEdge (AtMark)
+open VelocityTest (keptSet)
+open Flight (adjusted_pos)
+open FirstEquality (mem_label)
+variable (z : Entry obs ε η k a₀) (rk : graphNullity (graphOf a₀).coe = 0)
+    (main : label a₀.q j = name z.e)
+    (atM : AtMark z j) {i₀ : Sym2 (Fin n)}
+
+lemma in_graph {i l : Fin n} (m : i ∈ (graphOf a₀).verts) (d : i ≠ l)
+    (s : (n:ℝ)^η <
+      Graph.sums F.base A (labels obs.hn (obs.hc z.x)) (obs.paths z.x).t₁ s(i,l)) :
+    s(i,l) ∈ (graphOf a₀).edgeSet := by
+  by_contra u
+  have p : (⊤ : SimpleGraph (Fin n)).Adj i l := d
+  exact z.st.gr.done.2.1 _ (.inl ⟨i,m,l,p,u,s,rfl⟩)
+
+variable {f₀ : LocalEdge (obs.paths z.x)}
+
+lemma neighbor (adj : z.e.Adj f₀) (le : η < δ)
+    (p : (obs.paths z.x).N^δ ≤ Marks.wt f₀ σ A.Tbar A.A (obs.paths z.x).t₁) :
+    name f₀ ∈ (graphOf a₀).edgeSet ∧
+    (n:ℝ)^δ ≤ Graph.sums F.base A (labels obs.hn (obs.hc z.x)) (obs.paths z.x).t₁ (name f₀) := by
+  have t := obs.first z.x
+  rw [(Marks.wt_cont t.setup.h0 (show 0 < σ from F.base.hT) A.tp A.ap t.setup.n₃ f₀).2,t.setup.size,
+    ←Binned.own F A obs.hn (obs.hc z.x) f₀] at p
+  have h := p.trans (Incidence.physical t _)
+  have g := (Real.rpow_lt_rpow_of_exponent_lt (by exact_mod_cast
+    (show 1 < n by linarith [obs.hn]) : 1 < (n:ℝ)) le).trans_le h
+  have m : (graphOf a₀).Adj z.e.left z.e.right := z.st.mem
+  have l := (graphOf a₀).edge_vert m
+  have r := (graphOf a₀).edge_vert m.symm
+  refine ⟨?_,h⟩
+  have q : f₀.left ∈ (graphOf a₀).verts ∨ f₀.right ∈ (graphOf a₀).verts := by
+    rcases adj.2 with x|x|x|x
+    · exact Or.inl (x ▸ l)
+    · exact Or.inr (x ▸ l)
+    · exact Or.inl (x ▸ r)
+    · exact Or.inr (x ▸ r)
+  rcases q with a|b
+  · exact in_graph z a f₀.property.2.2 g
+  unfold name at *
+  rw [Sym2.eq_swap] at g ⊢
+  exact in_graph z b f₀.property.2.2.symm g
+
+include rk caps ep main in
+lemma neighbor_rebate (le : η < δ)
+    (u : Marks.neighbor z.e σ A.Tbar A.A ((obs.paths z.x).N^δ) (obs.paths z.x).t₁) :
+    MarkCost.rest F.base A a₀ j obs.hn (obs.hc z.x) ≤ power n (-δ) := by
+  obtain ⟨f,a,v⟩ := u
+  obtain ⟨m,q⟩ := neighbor z a le v
+  exact rebate ep caps z rk main m (VelocityTest.name_ne obs.hn (obs.hc z.x) a).symm q
+
+end
+end CoulombR12.PairTree

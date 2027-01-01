@@ -1,0 +1,11 @@
+start_utc	end_utc	seconds	exit	threads	command	log
+2026-12-31T02:59:49+00:00	2026-12-31T07:57:12+00:00	17843.0	0	4	lake --no-cache --log-level=info build CoulombR12	Build.log
+2026-12-31T07:57:16+00:00	2026-12-31T07:57:37+00:00	21.0	0	3	lake env lean audit/Axioms.lean	Axioms.log
+2026-12-31T07:57:37+00:00	2026-12-31T07:57:51+00:00	13.7	0	3	lake env lean audit/Theorem.lean	Theorem.log
+2026-12-31T07:57:51+00:00	2026-12-31T08:01:55+00:00	244.2	0	3	lake env lean audit/Index.lean	Index.tsv
+2026-12-31T08:01:55+00:00	2026-12-31T08:03:22+00:00	86.8	0	3	lake env lean audit/Coverage.lean	Coverage.txt
+2026-12-31T08:03:22+00:00	2026-12-31T08:05:14+00:00	112.1	0	3	lake env lean --run audit/DependencyReplay.lean	DependencyReplay.log
+2026-12-31T08:05:14+00:00	2026-12-31T08:07:59+00:00	165.0	0	3	lake env lean --run audit/AllTheorems.lean	AllTheorems.log
+2026-12-31T08:07:59+00:00	2026-12-31T08:10:35+00:00	155.8	0	3	lake env lean --run audit/Replay.lean	Replay.log
+2026-12-31T08:10:35+00:00	2026-12-31T08:13:20+00:00	165.6	0	3	lake env lean --run audit/ReplayAll.lean	ReplayAll.log
+2026-12-31T08:17:25+00:00	2026-12-31T08:18:38+00:00	73.6	0	3	lake env lean --run audit/CompareImports.lean	CompareImports.log

@@ -1,0 +1,59 @@
+import CoulombR12.PinDensity.Marked
+
+/-! The flight estimate works for every fixed positive exponent of decay of the tube and launch enlargement. -/
+open Set MeasureTheory Filter Function Metric
+open scoped BigOperators Classical ENNReal NNReal Topology Sym2
+open CoulombR3 CoulombR3.Section1 CoulombR3.Section2
+namespace CoulombR12.OrdinaryCost
+noncomputable section
+set_option maxHeartbeats 2300000
+set_option synthInstance.maxHeartbeats 80000
+
+universe u v
+
+open CoulombR3.Section3 CoulombR3.Section2.Background
+open TreeVolume (out start pre free scale rate)
+open Passages Passages.Angles
+variable {a T N Q p R C M u r s η c A : ℝ}
+    {w : Coordinates.Range} {B : VlasovBackground} {cal : Calibration B}
+    {n : ℕ} {x : RoughPin}
+open PinDensity (transport duration duration_meas scaleP scale_pos Light Reading growth)
+open Returns (Threshold returnCondition Weights Buffered)
+open MarkPins (enlarged)
+open Marks (wide)
+variable {W : Weights} {F : FlowData a T} {S : Threshold W (Initial.law F.extended)}
+    {G : Graph.Settings} {q τ ξ ρ δ h : ℝ} {J : Set PhasePoint}
+
+def nearby (F : FlowData a T) (S : Threshold W (Initial.law F.extended)) (τ : ℝ) (n : ℕ) :=
+  enlarged (Initial.inner F S n) ((n:ℝ)^(-τ))
+
+def Capacity (F : FlowData a T) (J : Set PhasePoint) (A C M τ : ℝ) (n : ℕ) :=
+  ∀ (q P : ℝ), 0 < q → (n:ℝ)^(-(1:ℝ)) ≤ P → P ≤ (n:ℝ)^(-τ) →
+    volume {y | JumpPin.Launch F J P q C M A y} ≤ ENNReal.ofReal ((n:ℝ)^τ * q * P ^ 2)
+
+theorem capacity (F : FlowData a T)
+    (S : Threshold W (Initial.law F.extended)) (h : returnCondition W F.toDensity)
+    (ap : 0 ≤ A) (cl : 1 ≤ C) (mp : 0 ≤ M) (tp : 0 < τ) :
+    ∀ᶠ n : ℕ in atTop, Capacity F (nearby F S τ n) A C M τ n := by
+  obtain ⟨c,cp,buf⟩ := Returns.layer_buffer S (Initial.initial_compact F) 3
+  let D := CoulombR12.Comparison.bound F c
+  let m := DatedPin.factor F C M
+  have ml : 1 ≤ m := DatedPin.factor_lo F (zero_lt_one.trans_le cl) mp
+  filter_upwards [JumpPin.volume_bound h S D cl ap mp tp one_pos cp,
+    Flight.room F S cp tp m,
+    Flight.room F S cp tp 1]
+    with n single room bound q P qp pl pu
+  let K := CoulombR12.Comparison.region F S c n 2
+  have ck : IsCompact K := S.compact_layer (Initial.initial_compact F) n c 2
+  have bk : K ⊆ closedBall (0:PhasePoint) D := fun x e => mem_closedBall_zero_iff.mpr
+    ((CoulombR12.Comparison.range F S cp n 2 (by decide)).bound x e)
+  have bf : Buffered S c n K := buf n 2 (by decide)
+  have fit : enlarged (nearby F S τ n) (m * P) ⊆ K := by
+    rintro z ⟨x,⟨y,i,l⟩,d⟩
+    rw [one_mul] at bound
+    apply S.next_layer (j:=1) (S.next_layer (j:=0) (by rw [S.start_layer]; exact i) (l.trans bound))
+    exact d.trans ((mul_le_mul_of_nonneg_left pu (zero_le_one.trans ml)).trans room)
+  exact single K ck bk bf _ _ q fit pl qp _ (fun _ i => i)
+
+end
+end CoulombR12.OrdinaryCost

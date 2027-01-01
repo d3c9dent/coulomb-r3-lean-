@@ -1,0 +1,17 @@
+Staged 5915 inputs 5911 Lean files
+mathlib 9f5e3ee2890d150b4b0cd169c90365256c03287b verified, tracked tree clean
+plausible 10a034bc597af9a00d9a375e525ec4a2cc927a07 verified, tracked tree clean
+LeanSearchClient ea7f49dfb79d83c4be55752d361cac9a90586fb4 verified, tracked tree clean
+importGraph 8ed31b1765ebc5b43f2076e6c166c578db04cc12 verified, tracked tree clean
+proofwidgets 5ba14dbfd751c6cabd0e00ec7e483dbb058a4d1a verified, tracked tree clean
+aesop b6c08e4ab3d2e53692e6ff1d59c05756b30633a7 verified, tracked tree clean
+Qq 7a1919c71246628c549c802b971212a21af77eb3 verified, tracked tree clean
+batteries e8e5cbcdeaa844fd93d3b5cab6b64b05f16d633b verified, tracked tree clean
+Cli ede83ee5d3be8ccd213d851768a67f53536c52b1 verified, tracked tree clean
+Fresh build, no project .lake/build, no project object files, no LEAN_PATH override.
+Only pinned third-party dependencies carry previously built artifacts.
+UTC 2026-12-31T02:59:41.119796+00:00
+Lean (version 4.37.0-rc2, arm64-apple-darwin24.6.0, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
+<PACKAGE>/.lake/packages/Cli/.lake/build/lib/lean:<PACKAGE>/.lake/packages/batteries/.lake/build/lib/lean:<PACKAGE>/.lake/packages/Qq/.lake/build/lib/lean:<PACKAGE>/.lake/packages/aesop/.lake/build/lib/lean:<PACKAGE>/.lake/packages/proofwidgets/.lake/build/lib/lean:<PACKAGE>/.lake/packages/importGraph/.lake/build/lib/lean:<PACKAGE>/.lake/packages/LeanSearchClient/.lake/build/lib/lean:<PACKAGE>/.lake/packages/plausible/.lake/build/lib/lean:<PACKAGE>/.lake/packages/mathlib/.lake/build/lib/lean:<PACKAGE>/.lake/build/lib/lean:<HOME>/.elan/toolchains/leanprover--lean4---v4.37.0-rc2/lib/lean
+Thu Dec 31 02:59:49 UTC 2026
+Thu Dec 31 07:57:12 UTC 2026

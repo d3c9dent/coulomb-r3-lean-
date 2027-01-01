@@ -1,0 +1,1334 @@
+paper_statement : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    Differentiable ℝ f₀ →
+      (∃ L, 0 ≤ L ∧ ∀ (z z' : CoulombR3.Section1.PhasePoint), ‖fderiv ℝ f₀ z - fderiv ℝ f₀ z'‖ ≤ L * ‖z - z'‖) →
+        (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+          ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+            (∀ (n : ℕ),
+                0 < n →
+                  ∀ᵐ (x :
+                    CoulombR3.Section2.Particles.State
+                      n) ∂MeasureTheory.Measure.pi fun x => CoulombR3.Section1.phaseDensity f₀,
+                    motion x 0 = x ∧
+                      (∀ (t : ℝ) (i : Fin n),
+                          HasDerivAt (fun s => motion x s i)
+                            ((motion x t i).2,
+                              (1 / ↑n) •
+                                ∑ j ∈ Finset.univ.erase i,
+                                  CoulombR3.Section1.coulombK ((motion x t i).1 - (motion x t j).1))
+                            t) ∧
+                        ∀ (t : ℝ) (i j : Fin n), i ≠ j → 0 < ‖(motion x t i).1 - (motion x t j).1‖) ∧
+              ∀ (T : ℝ),
+                0 ≤ T →
+                  ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+                    Q.f 0 = f₀ →
+                      (∃ θ Γ,
+                          LocallyLipschitz θ ∧
+                            LocallyLipschitz Γ ∧
+                              (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ θ z ∧ θ z ≤ Γ z ∧ Γ z ≤ 1) ∧
+                                (∀ (A : ℝ),
+                                    0 < A →
+                                      ∫⁻ (z : CoulombR3.Section1.PhasePoint),
+                                          ENNReal.ofReal (f₀ z) * ENNReal.ofReal (θ z) ^ (-A) <
+                                        ⊤) ∧
+                                  (∀ (R : ℝ),
+                                      0 < R →
+                                        ∃ c b,
+                                          0 < c ∧
+                                            1 ≤ b ∧
+                                              ∀ s ∈ Set.Icc 0 T,
+                                                ∀ (x v w u u' : CoulombR3.Section1.R3),
+                                                  ‖x‖ ≤ R →
+                                                    ‖v‖ ≤ R →
+                                                      ‖w‖ ≤ R →
+                                                        ‖u‖ ≤ R →
+                                                          ‖u'‖ ≤ R →
+                                                            v + w = u + u' →
+                                                              ‖v - w‖ = ‖u - u'‖ →
+                                                                c *
+                                                                    min (θ (Statement.phase Q s 0 (x, v)))
+                                                                        (θ (Statement.phase Q s 0 (x, w))) ^
+                                                                      b ≤
+                                                                  max (Γ (Statement.phase Q s 0 (x, u)))
+                                                                    (Γ (Statement.phase Q s 0 (x, u')))) ∧
+                                    ∀ (R d η : ℝ),
+                                      0 < R →
+                                        0 < d →
+                                          0 < η →
+                                            ∃ k C,
+                                              1 ≤ k ∧
+                                                ∀ (r : ℝ),
+                                                  0 < r →
+                                                    r < 1 →
+                                                      (∫ (st : ℝ × ℝ) in
+                                                          {st |
+                                                            st.1 ∈ Set.Icc 0 T ∧
+                                                              st.2 ∈ Set.Icc 0 T ∧ d ≤ |st.2 - st.1|},
+                                                          ∫ (p :
+                                                            CoulombR3.Section1.R3 ×
+                                                              CoulombR3.Section1.R3 × CoulombR3.Section1.R3) in
+                                                            Metric.ball 0 R ×ˢ Metric.ball 0 R ×ˢ Metric.ball 0 R,
+                                                            if
+                                                                ‖(Statement.phase Q st.1 st.2 (p.1, p.2.1)).1 -
+                                                                      (Statement.phase Q st.1 st.2 (p.1, p.2.2)).1‖ ≤
+                                                                  r then
+                                                              (Γ (Statement.phase Q st.1 0 (p.1, p.2.1)) *
+                                                                  Γ (Statement.phase Q st.1 0 (p.1, p.2.2))) ^
+                                                                k
+                                                            else 0) ≤
+                                                        C * r ^ (3 - η)) →
+                        ∃ (hc : Continuous (Function.uncurry (Statement.coupledFlow Q))),
+                          (∀ (ε : ℝ),
+                              0 < ε →
+                                ε < 1 / 12 →
+                                  ∃ d c C,
+                                    0 < d ∧
+                                      0 < c ∧
+                                        0 < C ∧
+                                          (∀ (n : ℕ),
+                                              0 < n →
+                                                ∃ H,
+                                                  MeasurableSet H ∧
+                                                    1 - C * ↑n ^ (-d) ≤ (iid f₀ n).real H ∧
+                                                      ∀ x ∈ H,
+                                                        (∑ i,
+                                                                CoulombR3.Section1.bulkSupOn
+                                                                  (fun t =>
+                                                                    (‖(motion x t i).1 -
+                                                                            (Statement.coupledFlow Q t (x i)).1‖ +
+                                                                        ‖(motion x t i).2 -
+                                                                            (Statement.coupledFlow Q t (x i)).2‖) ^
+                                                                      2)
+                                                                  T) /
+                                                              ↑n ≤
+                                                            ↑n ^ (-1 + ε) ∧
+                                                          (∀ t ∈ Set.Icc 0 T,
+                                                              c * ↑n ^ (-(1 / 6)) ≤ W₂ Q.f x t ∧
+                                                                W₂ Q.f x t ≤ C * ↑n ^ (-(1 / 6))) ∧
+                                                            (∀ t ∈ Set.Icc 0 T, ∀ (i : Fin n), ‖(motion x t i).2‖ ≤ C) ∧
+                                                              (∀ t ∈ Set.Icc 0 T,
+                                                                  ∀ (i j : Fin n),
+                                                                    i ≠ j →
+                                                                      c / ↑n ≤ ‖(motion x t i).1 - (motion x t j).1‖) ∧
+                                                                CoulombR3.Section1.bulkSupOn (energyErrors Q.f x) T ≤
+                                                                  ↑n ^ (-(1 / 2) + ε)) ∧
+                                            ∀ (n k : ℕ),
+                                              1 ≤ k →
+                                                ∀ (kn : k ≤ n),
+                                                  CoulombR3.Section1.bulkSupOn (variation f₀ Q.f kn) T ≤
+                                                    C * ↑n ^ (-d) + C * √(↑k * ↑n ^ (-(1 / 2) + ε / 2))) ∧
+                            (∀ (p : ℝ),
+                                1 ≤ p →
+                                  p < 3 →
+                                    (∀ (n : ℕ),
+                                        0 < n → MeasureTheory.MemLp (peakLoss Q.f T) (ENNReal.ofReal p) (iid f₀ n)) ∧
+                                      Filter.Tendsto
+                                        (fun n => MeasureTheory.eLpNorm (peakLoss Q.f T) (ENNReal.ofReal p) (iid f₀ n))
+                                        Filter.atTop (nhds 0)) ∧
+                              ∀ (k : ℕ),
+                                1 ≤ k →
+                                  (∀ {n : ℕ} (kn : k ≤ n),
+                                      MeasureTheory.MeasurePreserving (coupled hc T kn) (iid f₀ n)
+                                        (CoulombR3.Section4.Averages.copies
+                                          (MeasureTheory.Measure.map (reference hc T)
+                                            (CoulombR3.Section1.phaseDensity f₀))
+                                          k)) ∧
+                                    ∀ (δ : ℝ),
+                                      0 < δ →
+                                        ∀ (η : ℝ),
+                                          0 < η →
+                                            ∀ᶠ (n : ℕ) in Filter.atTop,
+                                              ∀ (kn : k ≤ n), (iid f₀ n).real {x | δ ≤ uniformError hc T kn x} < η
+'CoulombR12.paper_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem_A : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            ∀ (T : ℝ),
+              0 ≤ T →
+                ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+                  Q.f 0 = f₀ →
+                    (∃ θ Γ,
+                        LocallyLipschitz θ ∧
+                          LocallyLipschitz Γ ∧
+                            (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ θ z ∧ θ z ≤ Γ z ∧ Γ z ≤ 1) ∧
+                              Statement.M f₀ θ ∧
+                                Statement.E T (Statement.phase Q) θ Γ ∧ Statement.W T (Statement.phase Q) Γ) →
+                      ∃ (hc : Continuous (Function.uncurry (Statement.coupledFlow Q))),
+                        (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ Q.f (Statement.coupledFlow Q) T ε) ∧
+                          (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ Q.f T p) ∧ ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hc T k
+'CoulombR12.theorem_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CoulombR12.Statement.phase : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Statement.Flow :=
+fun {T} Q s t z => if hs : s ∈ Set.Icc 0 T then (⋯.flow hs).atPhase z t else z
+def CoulombR12.Statement.coupledFlow : {T : ℝ} →
+  CoulombR3.Section2.Background.Picard.Tower.First T →
+    ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint :=
+fun {T} Q t => Statement.phase Q 0 (max 0 (min T t))
+def CoulombR12.Statement.M : (CoulombR3.Section1.PhasePoint → ℝ) → (CoulombR3.Section1.PhasePoint → ℝ) → Prop :=
+fun f₀ θ =>
+  ∀ (A : ℝ), 0 < A → ∫⁻ (z : CoulombR3.Section1.PhasePoint), ENNReal.ofReal (f₀ z) * ENNReal.ofReal (θ z) ^ (-A) < ⊤
+def CoulombR12.Statement.E : ℝ →
+  Statement.Flow → (CoulombR3.Section1.PhasePoint → ℝ) → (CoulombR3.Section1.PhasePoint → ℝ) → Prop :=
+fun T Ψ θ Γ =>
+  ∀ (R : ℝ),
+    0 < R →
+      ∃ c b,
+        0 < c ∧
+          1 ≤ b ∧
+            ∀ s ∈ Set.Icc 0 T,
+              ∀ (x v w u u' : CoulombR3.Section1.R3),
+                ‖x‖ ≤ R →
+                  ‖v‖ ≤ R →
+                    ‖w‖ ≤ R →
+                      ‖u‖ ≤ R →
+                        ‖u'‖ ≤ R →
+                          v + w = u + u' →
+                            ‖v - w‖ = ‖u - u'‖ →
+                              c * min (θ (Ψ s 0 (x, v))) (θ (Ψ s 0 (x, w))) ^ b ≤
+                                max (Γ (Ψ s 0 (x, u))) (Γ (Ψ s 0 (x, u')))
+def CoulombR12.Statement.W : ℝ → Statement.Flow → (CoulombR3.Section1.PhasePoint → ℝ) → Prop :=
+fun T Ψ Γ =>
+  ∀ (R d η : ℝ),
+    0 < R →
+      0 < d → 0 < η → ∃ k C, 1 ≤ k ∧ ∀ (r : ℝ), 0 < r → r < 1 → Statement.integralW T Ψ Γ R d k r ≤ C * r ^ (3 - η)
+def CoulombR12.Statement.Ω : ℝ → ℝ → Set Statement.Dates :=
+fun T d => {st | st.1 ∈ Set.Icc 0 T ∧ st.2 ∈ Set.Icc 0 T ∧ d ≤ |st.2 - st.1|}
+def CoulombR12.Statement.balls : ℝ → Set Statement.Triple :=
+fun R => Metric.ball 0 R ×ˢ Metric.ball 0 R ×ˢ Metric.ball 0 R
+def CoulombR12.Statement.integralW : ℝ → Statement.Flow → (CoulombR3.Section1.PhasePoint → ℝ) → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun T Ψ Γ R d k r =>
+  ∫ (st : Statement.Dates) in Statement.Ω T d,
+    ∫ (p : Statement.Triple) in Statement.balls R,
+      if ‖(Ψ st.1 st.2 (p.1, p.2.1)).1 - (Ψ st.1 st.2 (p.1, p.2.2)).1‖ ≤ r then
+        (Γ (Ψ st.1 0 (p.1, p.2.1)) * Γ (Ψ st.1 0 (p.1, p.2.2))) ^ k
+      else 0
+@Statement.phase_solves : ∀ {T : ℝ} (Q : CoulombR3.Section2.Background.Picard.Tower.First T) {s : ℝ},
+  s ∈ Set.Icc 0 T →
+    ∀ (z : CoulombR3.Section1.PhasePoint),
+      ContinuousOn (fun t => Statement.phase Q s t z) (Set.Icc 0 T) ∧
+        ∀ t ∈ Set.Icc 0 T,
+          Statement.phase Q s t z =
+            z +
+              ∫ (r : ℝ) in s..t,
+                ((Statement.phase Q s r z).2, CoulombR3.Section2.Background.selfField Q.f r (Statement.phase Q s r z).1)
+@Statement.phase_unique : ∀ {T : ℝ} (Q : CoulombR3.Section2.Background.Picard.Tower.First T) {s t : ℝ},
+  s ∈ Set.Icc 0 T →
+    ∀ (Ψ : Statement.Flow),
+      (∀ (z : CoulombR3.Section1.PhasePoint), ContinuousOn (fun t => Ψ s t z) (Set.Icc 0 T)) →
+        (∀ (z : CoulombR3.Section1.PhasePoint),
+            ∀ t ∈ Set.Icc 0 T,
+              Ψ s t z =
+                z + ∫ (r : ℝ) in s..t, ((Ψ s r z).2, CoulombR3.Section2.Background.selfField Q.f r (Ψ s r z).1)) →
+          t ∈ Set.Icc 0 T → Statement.phase Q s t = Ψ s t
+@Statement.conditions_iff : ∀ {T : ℝ} {f₀ : CoulombR3.Section1.PhasePoint → ℝ},
+  Continuous f₀ →
+    ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T) (P : Density T),
+      P.f = Q.f →
+        (Statement.WeightsExist f₀ Q ↔
+          ∃ w,
+            Returns.massCondition w (CoulombR3.Section1.phaseDensity f₀) ∧
+              Returns.elasticCondition w P ∧ Returns.returnCondition w P)
+'CoulombR12.Statement.conditions_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.Statement.singleton' depends on axioms: [propext, Classical.choice, Quot.sound]
+mean_field_limit : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            ∀ (T : ℝ),
+              0 < T →
+                ∀ (P : Density T),
+                  P.f 0 = f₀ →
+                    (∃ W,
+                        Returns.massCondition W (CoulombR3.Section1.phaseDensity f₀) ∧
+                          Returns.elasticCondition W P ∧ Returns.returnCondition W P) →
+                      ∃ Φ,
+                        ∃ (hΦ : Continuous (Function.uncurry Φ)),
+                          Main.Dynamics f₀ P Φ ∧
+                            (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ P.f Φ T ε) ∧
+                              (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ P.f T p) ∧
+                                ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k
+@mean_field_classical : ∀ {T : ℝ} (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          0 < T →
+            ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+              Q.f 0 = f₀ →
+                ∃ P,
+                  P.f = Q.f ∧
+                    ((∃ W,
+                        Returns.massCondition W (CoulombR3.Section1.phaseDensity f₀) ∧
+                          Returns.elasticCondition W P ∧ Returns.returnCondition W P) →
+                      ∃ Φ,
+                        ∃ (hΦ : Continuous (Function.uncurry Φ)),
+                          Main.Dynamics f₀ P Φ ∧
+                            (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ Q.f Φ T ε) ∧
+                              (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ Q.f T p) ∧
+                                ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k)
+@weighted_of_rates : ∀ {T : ℝ} (I : C11.Datum) (P : Density T),
+  P.f 0 = I.p → 0 < T → ∀ (W : Returns.Weights), Returns.Hypotheses W P → Units.Result I P
+@Rates.proposition_rates : ∀ {T a ε : ℝ} (G : FlowData a T) (W : Returns.Weights),
+  Returns.Hypotheses W G.toDensity → 0 < ε → Rates.Proposition G ε
+def CoulombR12.Rates.NormalizedWeighted : Prop :=
+∀ {T : ℝ} (P : Density T) (tp : 0 < T) (ht : T ≤ 1) (W : Returns.Weights),
+  Returns.Hypotheses W P →
+    ∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → Rates.Proposition { toDensity := P, ha := tp, haT := ⋯, hT := ht } ε
+@Rates.normalizedWeighted : Rates.NormalizedWeighted
+mean_field_explicit_window : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            0 < window f₀ ∧
+              ∃ P Φ,
+                ∃ (hΦ : Continuous (Function.uncurry Φ)),
+                  Main.Dynamics f₀ P Φ ∧
+                    ∀ (T : ℝ),
+                      0 < T →
+                        T ≤ window f₀ →
+                          (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ P.f Φ T ε) ∧
+                            (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ P.f T p) ∧ ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k
+def CoulombR12.C11.Regular : (CoulombR3.Section1.PhasePoint → ℝ) → Prop :=
+fun p =>
+  Differentiable ℝ p ∧ ∃ A, 0 ≤ A ∧ ∀ (x y : CoulombR3.Section1.PhasePoint), ‖fderiv ℝ p x - fderiv ℝ p y‖ ≤ A * ‖x - y‖
+structure CoulombR3.Section2.Background.Picard.Tower.First (T : ℝ) : Type
+number of parameters: 1
+fields:
+  CoulombR3.Section2.Background.Picard.Tower.First.f : ℝ → CoulombR3.Section1.PhasePoint → ℝ
+  CoulombR3.Section2.Background.Picard.Tower.First.fc : ContinuousOn (Function.uncurry self.f) (Set.Icc 0 T ×ˢ Set.univ)
+  CoulombR3.Section2.Background.Picard.Tower.First.df : ℝ →
+      CoulombR3.Section1.PhasePoint → ℝ × CoulombR3.Section1.PhasePoint →L[ℝ] ℝ
+  CoulombR3.Section2.Background.Picard.Tower.First.derivative : ∀ t ∈ Set.Ioo 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (Function.uncurry self.f) (self.df t z) (t, z)
+  CoulombR3.Section2.Background.Picard.Tower.First.vlasov : ∀ t ∈ Set.Ioo 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint),
+        (self.df t z) (1, z.2, CoulombR3.Section2.Background.selfField self.f t z.1) = 0
+  CoulombR3.Section2.Background.Picard.Tower.First.phaseD : ℝ →
+      CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint →L[ℝ] ℝ
+  CoulombR3.Section2.Background.Picard.Tower.First.phaseDeriv : ∀ t ∈ Set.Icc 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (self.f t) (self.phaseD t z) z
+  CoulombR3.Section2.Background.Picard.Tower.First.phaseC : ContinuousOn (Function.uncurry self.phaseD)
+      (Set.Icc 0 T ×ˢ Set.univ)
+  CoulombR3.Section2.Background.Picard.Tower.First.compact : ∃ R,
+      ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), self.f t z ≠ 0 → ‖z‖ ≤ R
+constructor:
+  CoulombR3.Section2.Background.Picard.Tower.First.mk {T : ℝ} (f : ℝ → CoulombR3.Section1.PhasePoint → ℝ)
+    (fc : ContinuousOn (Function.uncurry f) (Set.Icc 0 T ×ˢ Set.univ))
+    (df : ℝ → CoulombR3.Section1.PhasePoint → ℝ × CoulombR3.Section1.PhasePoint →L[ℝ] ℝ)
+    (derivative :
+      ∀ t ∈ Set.Ioo 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (Function.uncurry f) (df t z) (t, z))
+    (vlasov :
+      ∀ t ∈ Set.Ioo 0 T,
+        ∀ (z : CoulombR3.Section1.PhasePoint), (df t z) (1, z.2, CoulombR3.Section2.Background.selfField f t z.1) = 0)
+    (phaseD : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint →L[ℝ] ℝ)
+    (phaseDeriv : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (f t) (phaseD t z) z)
+    (phaseC : ContinuousOn (Function.uncurry phaseD) (Set.Icc 0 T ×ˢ Set.univ))
+    (compact : ∃ R, ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), f t z ≠ 0 → ‖z‖ ≤ R) :
+    CoulombR3.Section2.Background.Picard.Tower.First T
+structure CoulombR12.Density (T : ℝ) : Type
+number of parameters: 1
+fields:
+  CoulombR12.Density.f : ℝ → CoulombR3.Section1.PhasePoint → ℝ
+  CoulombR12.Density.c₀ : ℝ
+  CoulombR12.Density.cf : ℝ
+  CoulombR12.Density.hc₀ : 1 ≤ self.c₀
+  CoulombR12.Density.hcf : 0 < self.cf
+  CoulombR12.Density.fc : ContinuousOn (Function.uncurry self.f) (Set.Icc 0 T ×ˢ Set.univ)
+  CoulombR12.Density.df : ℝ → CoulombR3.Section1.PhasePoint → ℝ × CoulombR3.Section1.PhasePoint →L[ℝ] ℝ
+  CoulombR12.Density.derivative : ∀ t ∈ Set.Ioo 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (Function.uncurry self.f) (self.df t z) (t, z)
+  CoulombR12.Density.vlasov : ∀ t ∈ Set.Ioo 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint),
+        (self.df t z) (1, z.2, CoulombR3.Section2.Background.selfField self.f t z.1) = 0
+  CoulombR12.Density.phaseD : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint →L[ℝ] ℝ
+  CoulombR12.Density.phaseDeriv : ∀ t ∈ Set.Icc 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (self.f t) (self.phaseD t z) z
+  CoulombR12.Density.derivBound : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), ‖self.phaseD t z‖ ≤ self.cf
+  CoulombR12.Density.nonneg : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ self.f t z
+  CoulombR12.Density.bounded : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), self.f t z ≤ self.cf
+  CoulombR12.Density.support : ∀ t ∈ Set.Icc 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint), self.f t z ≠ 0 → ‖z.1‖ + ‖z.2‖ ≤ self.c₀
+  CoulombR12.Density.prob : MeasureTheory.IsProbabilityMeasure (CoulombR3.Section1.phaseDensity (self.f 0))
+  CoulombR12.Density.phaseC : ContinuousOn (Function.uncurry self.phaseD) (Set.Icc 0 T ×ˢ Set.univ)
+  CoulombR12.Density.phaseLip : ∀ t ∈ Set.Icc 0 T,
+      ∀ (z w : CoulombR3.Section1.PhasePoint), ‖self.phaseD t z - self.phaseD t w‖ ≤ self.cf * ‖z - w‖
+constructor:
+  CoulombR12.Density.mk {T : ℝ} (f : ℝ → CoulombR3.Section1.PhasePoint → ℝ) (c₀ cf : ℝ) (hc₀ : 1 ≤ c₀) (hcf : 0 < cf)
+    (fc : ContinuousOn (Function.uncurry f) (Set.Icc 0 T ×ˢ Set.univ))
+    (df : ℝ → CoulombR3.Section1.PhasePoint → ℝ × CoulombR3.Section1.PhasePoint →L[ℝ] ℝ)
+    (derivative :
+      ∀ t ∈ Set.Ioo 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (Function.uncurry f) (df t z) (t, z))
+    (vlasov :
+      ∀ t ∈ Set.Ioo 0 T,
+        ∀ (z : CoulombR3.Section1.PhasePoint), (df t z) (1, z.2, CoulombR3.Section2.Background.selfField f t z.1) = 0)
+    (phaseD : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint →L[ℝ] ℝ)
+    (phaseDeriv : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), HasFDerivAt (f t) (phaseD t z) z)
+    (derivBound : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), ‖phaseD t z‖ ≤ cf)
+    (nonneg : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f t z)
+    (bounded : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), f t z ≤ cf)
+    (support : ∀ t ∈ Set.Icc 0 T, ∀ (z : CoulombR3.Section1.PhasePoint), f t z ≠ 0 → ‖z.1‖ + ‖z.2‖ ≤ c₀)
+    (prob : MeasureTheory.IsProbabilityMeasure (CoulombR3.Section1.phaseDensity (f 0)))
+    (phaseC : ContinuousOn (Function.uncurry phaseD) (Set.Icc 0 T ×ˢ Set.univ))
+    (phaseLip : ∀ t ∈ Set.Icc 0 T, ∀ (z w : CoulombR3.Section1.PhasePoint), ‖phaseD t z - phaseD t w‖ ≤ cf * ‖z - w‖) :
+    Density T
+structure CoulombR12.Returns.Weights : Type
+number of parameters: 0
+fields:
+  CoulombR12.Returns.Weights.θ : CoulombR3.Section1.PhasePoint → ℝ
+  CoulombR12.Returns.Weights.Γ : CoulombR3.Section1.PhasePoint → ℝ
+  CoulombR12.Returns.Weights.θ_lip : LocallyLipschitz self.θ
+  CoulombR12.Returns.Weights.Γ_lip : LocallyLipschitz self.Γ
+  CoulombR12.Returns.Weights.θ_nn : ∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ self.θ z
+  CoulombR12.Returns.Weights.order : ∀ (z : CoulombR3.Section1.PhasePoint), self.θ z ≤ self.Γ z
+  CoulombR12.Returns.Weights.Γ_le : ∀ (z : CoulombR3.Section1.PhasePoint), self.Γ z ≤ 1
+constructor:
+  CoulombR12.Returns.Weights.mk (θ Γ : CoulombR3.Section1.PhasePoint → ℝ) (θ_lip : LocallyLipschitz θ)
+    (Γ_lip : LocallyLipschitz Γ) (θ_nn : ∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ θ z)
+    (order : ∀ (z : CoulombR3.Section1.PhasePoint), θ z ≤ Γ z) (Γ_le : ∀ (z : CoulombR3.Section1.PhasePoint), Γ z ≤ 1) :
+    Returns.Weights
+def CoulombR12.Returns.massCondition : Returns.Weights → MeasureTheory.Measure CoulombR3.Section1.PhasePoint → Prop :=
+fun W μ => ∀ (A : ℝ), 0 < A → ∫⁻ (z : CoulombR3.Section1.PhasePoint), ENNReal.ofReal (W.θ z) ^ (-A) ∂μ < ⊤
+def CoulombR12.Returns.elasticCondition : {T : ℝ} → Returns.Weights → Density T → Prop :=
+fun {T} W P =>
+  ∀ (R : ℝ),
+    0 < R →
+      ∃ c b,
+        0 < c ∧
+          1 ≤ b ∧
+            ∀ s ∈ Set.Icc 0 T,
+              ∀ (x v w u u' : CoulombR3.Section1.R3),
+                ‖x‖ ≤ R →
+                  ‖v‖ ≤ R →
+                    ‖w‖ ≤ R →
+                      ‖u‖ ≤ R →
+                        ‖u'‖ ≤ R →
+                          Returns.scattering v w u u' →
+                            c * min (W.θ (Returns.pre P (s, x) v)) (W.θ (Returns.pre P (s, x) w)) ^ b ≤
+                              max (W.Γ (Returns.pre P (s, x) u)) (W.Γ (Returns.pre P (s, x) u'))
+def CoulombR12.Returns.returnCondition : {T : ℝ} → Returns.Weights → Density T → Prop :=
+fun {T} W P =>
+  ∀ (R d η : ℝ),
+    0 < R →
+      0 < d → 0 < η → ∃ k C, 1 ≤ k ∧ 0 ≤ C ∧ ∀ (r : ℝ), 0 < r → r < 1 → Returns.weighted W P R d k r ≤ C * r ^ (3 - η)
+def CoulombR12.Returns.weighted : {T : ℝ} → Returns.Weights → Density T → ℝ → ℝ → ℝ → ℝ → ℝ :=
+fun {T} W P R d k r => ∫ (a : Returns.Test) in Returns.hit P r, Returns.pairWeight W P k a ∂Returns.tests T R d
+def CoulombR12.Returns.pairWeight : {T : ℝ} → Returns.Weights → Density T → ℝ → Returns.Test → ℝ :=
+fun {T} W P k a => (W.Γ (Returns.pre P a.1.1 a.2.1) * W.Γ (Returns.pre P a.1.1 a.2.2)) ^ k
+def CoulombR12.Returns.tests : ℝ → ℝ → ℝ → MeasureTheory.Measure Returns.Test :=
+fun T R d => (Returns.away T R d).prod (Returns.pairs R)
+def CoulombR12.Returns.away : ℝ → ℝ → ℝ → MeasureTheory.Measure Returns.Observation :=
+fun T R d => (Returns.observations T R).restrict (Returns.lag d)
+def CoulombR12.Returns.lag : ℝ → Set Returns.Observation :=
+fun d => {q | d ≤ |q.2 - q.1.1|}
+def CoulombR12.Returns.pre : {T : ℝ} →
+  Density T → Returns.Launch → CoulombR3.Section1.R3 → CoulombR3.Section1.PhasePoint :=
+fun {T} P l v => P.move l.1 0 (l.2, v)
+def CoulombR12.Returns.pos : {T : ℝ} →
+  Density T → Returns.Observation → CoulombR3.Section1.R3 → CoulombR3.Section1.R3 :=
+fun {T} P q v => (P.move q.1.1 q.2 (q.1.2, v)).1
+def CoulombR12.Units.Result : {T : ℝ} → C11.Datum → Density T → Prop :=
+fun {T} I P =>
+  (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid I.p n, SolvesA x) ∧
+    ∃ Φ,
+      ∃ (hΦ : Continuous (Function.uncurry Φ)),
+        Main.Dynamics I.p P Φ ∧ ∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → Conclusions I.p P.f hΦ T ε
+structure CoulombR12.Main.Dynamics {T : ℝ} (f₀ : CoulombR3.Section1.PhasePoint → ℝ) (P : Density T)
+  (Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint) : Prop
+number of parameters: 4
+fields:
+  CoulombR12.Main.Dynamics.initial : P.f 0 = f₀
+  CoulombR12.Main.Dynamics.unique : ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+      Q.f 0 = f₀ → ∀ t ∈ Set.Icc 0 T, P.f t = Q.f t
+  CoulombR12.Main.Dynamics.mass : ∀ t ∈ Set.Icc 0 T, ∫ (z : CoulombR3.Section1.PhasePoint), P.f t z = 1
+  CoulombR12.Main.Dynamics.poisson : ∀ t ∈ Set.Icc 0 T,
+      ∀ (y : CoulombR3.Section1.R3),
+        MeasureTheory.Integrable
+            (fun u => CoulombR3.Section4.InitialWindow.rho (P.f t) u • CoulombR3.Section1.coulombK (y - u))
+            MeasureTheory.volume ∧
+          CoulombR3.Section2.Background.selfField P.f t y = field P.f t y
+  CoulombR12.Main.Dynamics.vlasov : ∀ t ∈ Set.Icc 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint),
+        ∃ D,
+          HasFDerivWithinAt (Function.uncurry P.f) D (Set.Icc 0 T ×ˢ Set.univ) (t, z) ∧
+            D (1, 0) + D (0, z.2, 0) + D (0, 0, field P.f t z.1) = 0
+  CoulombR12.Main.Dynamics.start : ∀ (z : CoulombR3.Section1.PhasePoint), Φ 0 z = z
+  CoulombR12.Main.Dynamics.ode : ∀ t ∈ Set.Icc 0 T,
+      ∀ (z : CoulombR3.Section1.PhasePoint),
+        HasDerivWithinAt (fun s => Φ s z) ((Φ t z).2, field P.f t (Φ t z).1) (Set.Icc 0 T) t
+  CoulombR12.Main.Dynamics.transport : ∀ t ∈ Set.Icc 0 T,
+      MeasureTheory.MeasurePreserving (Φ t) (CoulombR3.Section1.phaseDensity f₀)
+        (CoulombR3.Section1.phaseDensity (P.f t))
+  CoulombR12.Main.Dynamics.energy_integrable : ∀ t ∈ Set.Icc 0 T,
+      MeasureTheory.Integrable (fun z => ‖z.2‖ ^ 2 * P.f t z) MeasureTheory.volume ∧
+        MeasureTheory.Integrable
+          (fun q =>
+            CoulombR3.Section4.InitialWindow.rho (P.f t) q.1 * CoulombR3.Section4.InitialWindow.rho (P.f t) q.2 /
+              ‖q.1 - q.2‖)
+          MeasureTheory.volume
+  CoulombR12.Main.Dynamics.costs_exist : ∀ (n : ℕ),
+      0 < n →
+        ∀ (x : CoulombR3.Section2.Particles.State n),
+          ∀ t ∈ Set.Icc 0 T, (euclideanCosts (atoms (motion x t)) (CoulombR3.Section1.phaseDensity (P.f t))).Nonempty
+constructor:
+  CoulombR12.Main.Dynamics.mk {T : ℝ} {f₀ : CoulombR3.Section1.PhasePoint → ℝ} {P : Density T}
+    {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint} (initial : P.f 0 = f₀)
+    (unique : ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T), Q.f 0 = f₀ → ∀ t ∈ Set.Icc 0 T, P.f t = Q.f t)
+    (mass : ∀ t ∈ Set.Icc 0 T, ∫ (z : CoulombR3.Section1.PhasePoint), P.f t z = 1)
+    (poisson :
+      ∀ t ∈ Set.Icc 0 T,
+        ∀ (y : CoulombR3.Section1.R3),
+          MeasureTheory.Integrable
+              (fun u => CoulombR3.Section4.InitialWindow.rho (P.f t) u • CoulombR3.Section1.coulombK (y - u))
+              MeasureTheory.volume ∧
+            CoulombR3.Section2.Background.selfField P.f t y = field P.f t y)
+    (vlasov :
+      ∀ t ∈ Set.Icc 0 T,
+        ∀ (z : CoulombR3.Section1.PhasePoint),
+          ∃ D,
+            HasFDerivWithinAt (Function.uncurry P.f) D (Set.Icc 0 T ×ˢ Set.univ) (t, z) ∧
+              D (1, 0) + D (0, z.2, 0) + D (0, 0, field P.f t z.1) = 0)
+    (start : ∀ (z : CoulombR3.Section1.PhasePoint), Φ 0 z = z)
+    (ode :
+      ∀ t ∈ Set.Icc 0 T,
+        ∀ (z : CoulombR3.Section1.PhasePoint),
+          HasDerivWithinAt (fun s => Φ s z) ((Φ t z).2, field P.f t (Φ t z).1) (Set.Icc 0 T) t)
+    (transport :
+      ∀ t ∈ Set.Icc 0 T,
+        MeasureTheory.MeasurePreserving (Φ t) (CoulombR3.Section1.phaseDensity f₀)
+          (CoulombR3.Section1.phaseDensity (P.f t)))
+    (energy_integrable :
+      ∀ t ∈ Set.Icc 0 T,
+        MeasureTheory.Integrable (fun z => ‖z.2‖ ^ 2 * P.f t z) MeasureTheory.volume ∧
+          MeasureTheory.Integrable
+            (fun q =>
+              CoulombR3.Section4.InitialWindow.rho (P.f t) q.1 * CoulombR3.Section4.InitialWindow.rho (P.f t) q.2 /
+                ‖q.1 - q.2‖)
+            MeasureTheory.volume)
+    (costs_exist :
+      ∀ (n : ℕ),
+        0 < n →
+          ∀ (x : CoulombR3.Section2.Particles.State n),
+            ∀ t ∈ Set.Icc 0 T,
+              (euclideanCosts (atoms (motion x t)) (CoulombR3.Section1.phaseDensity (P.f t))).Nonempty) :
+    Main.Dynamics f₀ P Φ
+structure CoulombR12.Conclusions {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint}
+  (f₀ : CoulombR3.Section1.PhasePoint → ℝ) (f : ℝ → CoulombR3.Section1.PhasePoint → ℝ)
+  (hΦ : Continuous (Function.uncurry Φ)) (T ε : ℝ) : Prop
+number of parameters: 6
+fields:
+  CoulombR12.Conclusions.rates : RatesOn f₀ f Φ T ε
+  CoulombR12.Conclusions.moments : ∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ f T p
+  CoulombR12.Conclusions.paths : ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k
+constructor:
+  CoulombR12.Conclusions.mk {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint}
+    {f₀ : CoulombR3.Section1.PhasePoint → ℝ} {f : ℝ → CoulombR3.Section1.PhasePoint → ℝ}
+    {hΦ : Continuous (Function.uncurry Φ)} {T ε : ℝ} (rates : RatesOn f₀ f Φ T ε)
+    (moments : ∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ f T p) (paths : ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k) :
+    Conclusions f₀ f hΦ T ε
+@[reducible] def CoulombR3.Section4.Main.iid : (CoulombR3.Section1.PhasePoint → ℝ) →
+  (n : ℕ) → MeasureTheory.Measure (Fin n → CoulombR3.Section1.PhasePoint) :=
+fun f₀ n => CoulombR3.Section4.Averages.copies (CoulombR3.Section1.phaseDensity f₀) n
+structure CoulombR3.Section4.Main.SolvesA {n : ℕ} (x : CoulombR3.Section2.Particles.State n) : Prop
+number of parameters: 2
+fields:
+  CoulombR3.Section4.Main.SolvesA.start : motion x 0 = x
+  CoulombR3.Section4.Main.SolvesA.agrees : ∀ (t : ℝ), 0 ≤ t → motion x t = CoulombR3.Section3.Orbit.run x t
+  CoulombR3.Section4.Main.SolvesA.ode : ∀ (t : ℝ) (i : Fin n),
+      HasDerivAt (fun s => motion x s i) ((motion x t i).2, acceleration (motion x t) i) t
+  CoulombR3.Section4.Main.SolvesA.collision_free : ∀ (t : ℝ) (i j : Fin n),
+      i ≠ j → 0 < ‖(motion x t i).1 - (motion x t j).1‖
+constructor:
+  CoulombR3.Section4.Main.SolvesA.mk {n : ℕ} {x : CoulombR3.Section2.Particles.State n} (start : motion x 0 = x)
+    (agrees : ∀ (t : ℝ), 0 ≤ t → motion x t = CoulombR3.Section3.Orbit.run x t)
+    (ode : ∀ (t : ℝ) (i : Fin n), HasDerivAt (fun s => motion x s i) ((motion x t i).2, acceleration (motion x t) i) t)
+    (collision_free : ∀ (t : ℝ) (i j : Fin n), i ≠ j → 0 < ‖(motion x t i).1 - (motion x t j).1‖) : SolvesA x
+def CoulombR3.Section4.Main.RatesOn : (CoulombR3.Section1.PhasePoint → ℝ) →
+  (ℝ → CoulombR3.Section1.PhasePoint → ℝ) →
+    (ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint) → ℝ → ℝ → Prop :=
+fun f₀ f Φ T ε =>
+  ∃ d c C,
+    0 < d ∧
+      0 < c ∧
+        0 < C ∧
+          (∀ (n : ℕ),
+              0 < n → ∃ E, MeasurableSet E ∧ 1 - C * ↑n ^ (-d) ≤ (iid f₀ n).real E ∧ ∀ x ∈ E, OnEvent f Φ T ε c C x) ∧
+            ∀ (n k : ℕ),
+              1 ≤ k →
+                ∀ (kn : k ≤ n),
+                  CoulombR3.Section1.bulkSupOn (variation f₀ f kn) T ≤
+                    C * ↑n ^ (-d) + C * √(↑k * ↑n ^ (-(1 / 2) + ε / 2))
+structure CoulombR3.Section4.Main.OnEvent {n : ℕ} (f : ℝ → CoulombR3.Section1.PhasePoint → ℝ)
+  (Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint) (T ε c C : ℝ)
+  (x : CoulombR3.Section2.Particles.State n) : Prop
+number of parameters: 8
+fields:
+  CoulombR3.Section4.Main.OnEvent.solution : SolvesA x
+  CoulombR3.Section4.Main.OnEvent.trajectory : meanSquare Φ T x ≤ ↑n ^ (-1 + ε)
+  CoulombR3.Section4.Main.OnEvent.wasserstein : ∀ t ∈ Set.Icc 0 T,
+      c * ↑n ^ (-(1 / 6)) ≤ W₂ f x t ∧ W₂ f x t ≤ C * ↑n ^ (-(1 / 6))
+  CoulombR3.Section4.Main.OnEvent.speeds : ∀ t ∈ Set.Icc 0 T, ∀ (i : Fin n), ‖(motion x t i).2‖ ≤ C
+  CoulombR3.Section4.Main.OnEvent.separation : ∀ t ∈ Set.Icc 0 T,
+      ∀ (i j : Fin n), i ≠ j → c / ↑n ≤ ‖(motion x t i).1 - (motion x t j).1‖
+  CoulombR3.Section4.Main.OnEvent.energy : CoulombR3.Section1.bulkSupOn (energyErrors f x) T ≤ ↑n ^ (-(1 / 2) + ε)
+  CoulombR3.Section4.Main.OnEvent.energy_at : ∀ t ∈ Set.Icc 0 T, energyErrors f x t ≤ ↑n ^ (-(1 / 2) + ε)
+constructor:
+  CoulombR3.Section4.Main.OnEvent.mk {n : ℕ} {f : ℝ → CoulombR3.Section1.PhasePoint → ℝ}
+    {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint} {T ε c C : ℝ}
+    {x : CoulombR3.Section2.Particles.State n} (solution : SolvesA x) (trajectory : meanSquare Φ T x ≤ ↑n ^ (-1 + ε))
+    (wasserstein : ∀ t ∈ Set.Icc 0 T, c * ↑n ^ (-(1 / 6)) ≤ W₂ f x t ∧ W₂ f x t ≤ C * ↑n ^ (-(1 / 6)))
+    (speeds : ∀ t ∈ Set.Icc 0 T, ∀ (i : Fin n), ‖(motion x t i).2‖ ≤ C)
+    (separation : ∀ t ∈ Set.Icc 0 T, ∀ (i j : Fin n), i ≠ j → c / ↑n ≤ ‖(motion x t i).1 - (motion x t j).1‖)
+    (energy : CoulombR3.Section1.bulkSupOn (energyErrors f x) T ≤ ↑n ^ (-(1 / 2) + ε))
+    (energy_at : ∀ t ∈ Set.Icc 0 T, energyErrors f x t ≤ ↑n ^ (-(1 / 2) + ε)) : OnEvent f Φ T ε c C x
+def CoulombR3.Section4.Main.meanSquare : {n : ℕ} →
+  (ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint) → ℝ → CoulombR3.Section2.Particles.State n → ℝ :=
+fun {n} Φ T x =>
+  (∑ i,
+      CoulombR3.Section1.bulkSupOn
+        (fun t => (‖(motion x t i).1 - (Φ t (x i)).1‖ + ‖(motion x t i).2 - (Φ t (x i)).2‖) ^ 2) T) /
+    ↑n
+def CoulombR3.Section1.coulombK : CoulombR3.Section1.R3 → CoulombR3.Section1.R3 :=
+fun z => (‖z‖ ^ 3)⁻¹ • z
+def CoulombR3.Section1.phaseDensity : (CoulombR3.Section1.PhasePoint → ℝ) →
+  MeasureTheory.Measure CoulombR3.Section1.PhasePoint :=
+fun f => MeasureTheory.volume.withDensity fun z => ENNReal.ofReal (f z)
+def CoulombR3.Section1.bulkSupOn : (ℝ → ℝ) → ℝ → ℝ :=
+fun f s => sSup (f '' Set.Icc 0 s)
+@[reducible] def CoulombR3.Section4.Averages.copies : {X : Type} →
+  [inst : MeasurableSpace X] → MeasureTheory.Measure X → (n : ℕ) → MeasureTheory.Measure (Fin n → X) :=
+fun {X} [MeasurableSpace X] μ n => MeasureTheory.Measure.pi fun x => μ
+def CoulombR3.Section4.Main.acceleration : {n : ℕ} →
+  CoulombR3.Section2.Particles.State n → Fin n → CoulombR3.Section1.R3 :=
+fun {n} x i => (1 / ↑n) • ∑ j ∈ Finset.univ.erase i, CoulombR3.Section1.coulombK ((x i).1 - (x j).1)
+def CoulombR3.Section4.Main.atoms : {n : ℕ} →
+  CoulombR3.Section2.Particles.State n → MeasureTheory.Measure CoulombR3.Section1.PhasePoint :=
+fun {n} x => (↑n)⁻¹ • ∑ i, MeasureTheory.Measure.dirac (x i)
+def CoulombR3.Section4.Main.euclideanCosts : MeasureTheory.Measure CoulombR3.Section1.PhasePoint →
+  MeasureTheory.Measure CoulombR3.Section1.PhasePoint → Set ℝ :=
+fun ρ σ =>
+  {a |
+    ∃ π,
+      MeasureTheory.Measure.map Prod.fst π = ρ ∧
+        MeasureTheory.Measure.map Prod.snd π = σ ∧
+          a =
+            ∫ (q : CoulombR3.Section1.PhasePoint × CoulombR3.Section1.PhasePoint),
+              ‖CoulombR3.Section4.InitialWindow.lift (q.1 - q.2)‖ ^ 2 ∂π}
+def CoulombR3.Section4.Main.W₂ : {n : ℕ} →
+  (ℝ → CoulombR3.Section1.PhasePoint → ℝ) → CoulombR3.Section2.Particles.State n → ℝ → ℝ :=
+fun {n} f x t => √(sInf (euclideanCosts (atoms (motion x t)) (CoulombR3.Section1.phaseDensity (f t))))
+def CoulombR3.Section4.Main.kinN : {n : ℕ} → CoulombR3.Section2.Particles.State n → ℝ :=
+fun {n} x => (∑ i, ‖(x i).2‖ ^ 2) / (2 * ↑n)
+def CoulombR3.Section4.Main.potN : {n : ℕ} → CoulombR3.Section2.Particles.State n → ℝ :=
+fun {n} x => (∑ q, ‖(x (↑q).1).1 - (x (↑q).2).1‖⁻¹) / ↑n ^ 2
+def CoulombR3.Section4.Main.kinLimit : (CoulombR3.Section1.PhasePoint → ℝ) → ℝ :=
+fun g => 1 / 2 * ∫ (z : CoulombR3.Section1.PhasePoint), ‖z.2‖ ^ 2 * g z
+def CoulombR3.Section4.Main.potLimit : (CoulombR3.Section1.PhasePoint → ℝ) → ℝ :=
+fun g =>
+  1 / 2 *
+    ∫ (q : CoulombR3.Section1.R3 × CoulombR3.Section1.R3),
+      CoulombR3.Section4.InitialWindow.rho g q.1 * CoulombR3.Section4.InitialWindow.rho g q.2 / ‖q.1 - q.2‖
+def CoulombR3.Section4.Main.marginalLaw : {n k : ℕ} →
+  MeasureTheory.Measure CoulombR3.Section1.PhasePoint →
+    k ≤ n → ℝ → MeasureTheory.Measure (Fin k → CoulombR3.Section1.PhasePoint) :=
+fun {n k} ρ kn t =>
+  MeasureTheory.Measure.map (fun x i => motion x t (Fin.castLE kn i)) (CoulombR3.Section4.Averages.copies ρ n)
+def CoulombR3.Section4.Marginal.tv : {X : Type} →
+  [inst : MeasurableSpace X] → MeasureTheory.Measure X → MeasureTheory.Measure X → ℝ :=
+fun {X} [MeasurableSpace X] μ ν => sSup (CoulombR3.Section4.Marginal.gaps μ ν)
+def CoulombR3.Section4.Marginal.gaps : {X : Type} →
+  [inst : MeasurableSpace X] → MeasureTheory.Measure X → MeasureTheory.Measure X → Set ℝ :=
+fun {X} [MeasurableSpace X] μ ν => {r | ∃ A, MeasurableSet A ∧ r = |μ.real A - ν.real A|}
+def CoulombR3.Section4.Main.reference : {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint} →
+  Continuous (Function.uncurry Φ) →
+    (T : ℝ) → CoulombR3.Section1.PhasePoint → CoulombR3.Section3.Orbit.Path T CoulombR3.Section1.PhasePoint :=
+fun {Φ} hΦ T z => { toFun := fun t => Φ (↑t) z, continuous_toFun := ⋯ }
+def CoulombR3.Section4.Main.coupled : {n k : ℕ} →
+  {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint} →
+    Continuous (Function.uncurry Φ) →
+      (T : ℝ) →
+        k ≤ n →
+          CoulombR3.Section2.Particles.State n →
+            Fin k → CoulombR3.Section3.Orbit.Path T CoulombR3.Section1.PhasePoint :=
+fun {n k} {Φ} hΦ T kn x i => reference hΦ T (x (Fin.castLE kn i))
+def CoulombR3.Section4.Main.uniformError : {n k : ℕ} →
+  {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint} →
+    Continuous (Function.uncurry Φ) → ℝ → k ≤ n → CoulombR3.Section2.Particles.State n → ℝ :=
+fun {n k} {Φ} hΦ T kn x => ‖pathDistance (CoulombR3.Section4.Marginal.paths T kn x) (coupled hΦ T kn x)‖
+def CoulombR3.Section4.Main.pathDistance : {k : ℕ} →
+  {T : ℝ} →
+    (Fin k → CoulombR3.Section3.Orbit.Path T CoulombR3.Section1.PhasePoint) →
+      (Fin k → CoulombR3.Section3.Orbit.Path T CoulombR3.Section1.PhasePoint) → CoulombR3.Section3.Orbit.Path T ℝ :=
+fun {k} {T} u v =>
+  { toFun := fun t => √(∑ i, CoulombR3.Section4.Quadratic.sq ((u i) t) ((v i) t)), continuous_toFun := ⋯ }
+def CoulombR3.Section4.Quadratic.sq : CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint → ℝ :=
+fun x y => ‖x.1 - y.1‖ ^ 2 + ‖x.2 - y.2‖ ^ 2
+def CoulombR3.Section4.Main.energyErrors : {n : ℕ} →
+  (ℝ → CoulombR3.Section1.PhasePoint → ℝ) → CoulombR3.Section2.Particles.State n → ℝ → ℝ :=
+fun {n} f x t => |kinN (motion x t) - kinLimit (f t)| + |potN (motion x t) - potLimit (f t)|
+def CoulombR3.Section4.Main.variation : {n k : ℕ} →
+  (CoulombR3.Section1.PhasePoint → ℝ) → (ℝ → CoulombR3.Section1.PhasePoint → ℝ) → k ≤ n → ℝ → ℝ :=
+fun {n k} f₀ f kn t =>
+  CoulombR3.Section4.Marginal.tv (marginalLaw (CoulombR3.Section1.phaseDensity f₀) kn t)
+    (CoulombR3.Section4.Averages.copies (CoulombR3.Section1.phaseDensity (f t)) k)
+def CoulombR3.Section4.Main.peakLoss : {n : ℕ} →
+  (ℝ → CoulombR3.Section1.PhasePoint → ℝ) → ℝ → CoulombR3.Section2.Particles.State n → ℝ :=
+fun {n} f T x => CoulombR3.Section1.bulkSupOn (fun t => W₂ f x t ^ 2 + energyErrors f x t) T
+structure CoulombR3.Section4.Main.MomentLimit (f₀ : CoulombR3.Section1.PhasePoint → ℝ)
+  (f : ℝ → CoulombR3.Section1.PhasePoint → ℝ) (T p : ℝ) : Prop
+number of parameters: 4
+fields:
+  CoulombR3.Section4.Main.MomentLimit.bounded : ∀ (n : ℕ),
+      0 < n →
+        ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n,
+          BddAbove ((fun t => W₂ f x t ^ 2 + energyErrors f x t) '' Set.Icc 0 T)
+  CoulombR3.Section4.Main.MomentLimit.member : ∀ (n : ℕ),
+      0 < n → MeasureTheory.MemLp (peakLoss f T) (ENNReal.ofReal p) (iid f₀ n)
+  CoulombR3.Section4.Main.MomentLimit.integral : Filter.Tendsto
+      (fun n => ∫ (x : Fin n → CoulombR3.Section1.PhasePoint), ‖peakLoss f T x‖ ^ p ∂iid f₀ n) Filter.atTop (nhds 0)
+  CoulombR3.Section4.Main.MomentLimit.norm : Filter.Tendsto
+      (fun n => MeasureTheory.eLpNorm (peakLoss f T) (ENNReal.ofReal p) (iid f₀ n)) Filter.atTop (nhds 0)
+constructor:
+  CoulombR3.Section4.Main.MomentLimit.mk {f₀ : CoulombR3.Section1.PhasePoint → ℝ}
+    {f : ℝ → CoulombR3.Section1.PhasePoint → ℝ} {T p : ℝ}
+    (bounded :
+      ∀ (n : ℕ),
+        0 < n →
+          ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n,
+            BddAbove ((fun t => W₂ f x t ^ 2 + energyErrors f x t) '' Set.Icc 0 T))
+    (member : ∀ (n : ℕ), 0 < n → MeasureTheory.MemLp (peakLoss f T) (ENNReal.ofReal p) (iid f₀ n))
+    (integral :
+      Filter.Tendsto (fun n => ∫ (x : Fin n → CoulombR3.Section1.PhasePoint), ‖peakLoss f T x‖ ^ p ∂iid f₀ n)
+        Filter.atTop (nhds 0))
+    (norm :
+      Filter.Tendsto (fun n => MeasureTheory.eLpNorm (peakLoss f T) (ENNReal.ofReal p) (iid f₀ n)) Filter.atTop
+        (nhds 0)) :
+    MomentLimit f₀ f T p
+structure CoulombR3.Section4.Main.PathLimit {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint}
+  (f₀ : CoulombR3.Section1.PhasePoint → ℝ) (hΦ : Continuous (Function.uncurry Φ)) (T : ℝ) (k : ℕ) : Prop
+number of parameters: 5
+fields:
+  CoulombR3.Section4.Main.PathLimit.product : ∀ {n : ℕ} (kn : k ≤ n),
+      MeasureTheory.MeasurePreserving (coupled hΦ T kn) (iid f₀ n)
+        (CoulombR3.Section4.Averages.copies
+          (MeasureTheory.Measure.map (reference hΦ T) (CoulombR3.Section1.phaseDensity f₀)) k)
+  CoulombR3.Section4.Main.PathLimit.measurable : ∀ {n : ℕ} (kn : k ≤ n), Measurable (uniformError hΦ T kn)
+  CoulombR3.Section4.Main.PathLimit.convergence : ∀ (δ : ℝ),
+      0 < δ →
+        ∀ (η : ℝ),
+          0 < η → ∀ᶠ (n : ℕ) in Filter.atTop, ∀ (kn : k ≤ n), (iid f₀ n).real {x | δ ≤ uniformError hΦ T kn x} < η
+constructor:
+  CoulombR3.Section4.Main.PathLimit.mk {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint}
+    {f₀ : CoulombR3.Section1.PhasePoint → ℝ} {hΦ : Continuous (Function.uncurry Φ)} {T : ℝ} {k : ℕ}
+    (product :
+      ∀ {n : ℕ} (kn : k ≤ n),
+        MeasureTheory.MeasurePreserving (coupled hΦ T kn) (iid f₀ n)
+          (CoulombR3.Section4.Averages.copies
+            (MeasureTheory.Measure.map (reference hΦ T) (CoulombR3.Section1.phaseDensity f₀)) k))
+    (measurable : ∀ {n : ℕ} (kn : k ≤ n), Measurable (uniformError hΦ T kn))
+    (convergence :
+      ∀ (δ : ℝ),
+        0 < δ →
+          ∀ (η : ℝ),
+            0 < η → ∀ᶠ (n : ℕ) in Filter.atTop, ∀ (kn : k ≤ n), (iid f₀ n).real {x | δ ≤ uniformError hΦ T kn x} < η) :
+    PathLimit f₀ hΦ T k
+'CoulombR12.Rates.proposition_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.Rates.normalizedWeighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.weighted_of_rates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.mean_field_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.mean_field_classical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.mean_field_explicit_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+mean_field_shooting : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            ∀ (T : ℝ),
+              0 < T →
+                ∀ (P : Density T),
+                  P.f 0 = f₀ →
+                    RankTest.S P →
+                      ElasticRank.ConditionT P →
+                        ∃ Φ,
+                          ∃ (hΦ : Continuous (Function.uncurry Φ)),
+                            Main.Dynamics f₀ P Φ ∧
+                              (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ P.f Φ T ε) ∧
+                                (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ P.f T p) ∧
+                                  ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k
+def CoulombR12.RankTest.S : {T : ℝ} → Density T → Prop :=
+fun {T} P =>
+  ∀ a ∈ Set.Icc 0 T, ∀ b ∈ Set.Icc 0 T, a < b → ∀ z ∈ tsupport (P.f a), 2 ≤ Shooting.rank (Exceptional.blockB P a b z)
+def CoulombR12.ElasticRank.ConditionT : {T : ℝ} → Density T → Prop :=
+fun {T} P =>
+  ∀ a ∈ Set.Icc 0 T,
+    ∀ b ∈ Set.Icc 0 T,
+      a < b →
+        ∀ (x v w u u' : CoulombR3.Section1.R3),
+          (x, v) ∈ tsupport (P.f a) →
+            (x, w) ∈ tsupport (P.f a) →
+              Returns.scattering v w u u' →
+                u ≠ u' →
+                  (ElasticRank.rel P a b (x, u, u')).1 = 0 → 2 ≤ Shooting.rank (ElasticRank.linear P a b (x, u, u'))
+def CoulombR12.ElasticRank.linear : {T : ℝ} →
+  Density T → ℝ → ℝ → ElasticRank.Input → ElasticRank.Input × ℝ →L[ℝ] CoulombR3.Section1.R3 :=
+fun {T} P a b y => Shooting.column (ElasticRank.spatial P a b y) (ElasticRank.rel P a b y).2
+structure CoulombR12.Returns.Admissible {T : ℝ} (W : Returns.Weights) (P : Density T) : Prop
+number of parameters: 3
+fields:
+  CoulombR12.Returns.Admissible.mass : Returns.massCondition W (CoulombR3.Section1.phaseDensity (P.f 0))
+  CoulombR12.Returns.Admissible.returns : Returns.returnCondition W P
+  CoulombR12.Returns.Admissible.volume : ∀ {μ : MeasureTheory.Measure CoulombR3.Section1.PhasePoint}
+      (S : Returns.Threshold W μ),
+      0 ≤ T →
+        ∀ {R d α : ℝ},
+          0 < R →
+            0 < d →
+              0 < α →
+                ∀ᶠ (n : ℕ) in Filter.atTop,
+                  ∀ (p : ℝ),
+                    0 < p → p ≤ ↑n ^ (-α) → (Returns.seeds T R).real (Returns.selected P S R d p n) ≤ p ^ (1 / 3)
+constructor:
+  CoulombR12.Returns.Admissible.mk {T : ℝ} {W : Returns.Weights} {P : Density T}
+    (mass : Returns.massCondition W (CoulombR3.Section1.phaseDensity (P.f 0))) (returns : Returns.returnCondition W P)
+    (volume :
+      ∀ {μ : MeasureTheory.Measure CoulombR3.Section1.PhasePoint} (S : Returns.Threshold W μ),
+        0 ≤ T →
+          ∀ {R d α : ℝ},
+            0 < R →
+              0 < d →
+                0 < α →
+                  ∀ᶠ (n : ℕ) in Filter.atTop,
+                    ∀ (p : ℝ),
+                      0 < p → p ≤ ↑n ^ (-α) → (Returns.seeds T R).real (Returns.selected P S R d p n) ≤ p ^ (1 / 3)) :
+    Returns.Admissible W P
+def CoulombR12.Returns.selected : {T : ℝ} →
+  {W : Returns.Weights} →
+    {μ : MeasureTheory.Measure CoulombR3.Section1.PhasePoint} →
+      Density T → Returns.Threshold W μ → ℝ → ℝ → ℝ → ℕ → Set Returns.Seed :=
+fun {T} {W} {μ} P S R d p n =>
+  Returns.admitted P S R d p n ∩
+    {z | 0 < W.θ (Returns.pre P z.1 z.2.1) ∨ ∃ t ∈ Set.Icc 0 T, d ≤ t - z.1.1 ∧ Returns.observe z t ∈ Returns.hit P p}
+'CoulombR12.Rates.proposition_admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.mean_field_shooting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.Secants.unit_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.ElasticRank.admissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+mean_field_directional : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            ∀ (T : ℝ),
+              0 < T →
+                ∀ (P : Density T),
+                  P.f 0 = f₀ →
+                    0 ≤ Directional.constant P T →
+                      Returns.Hypotheses Returns.unitWeights P ∧
+                        ∃ Φ,
+                          ∃ (hΦ : Continuous (Function.uncurry Φ)),
+                            Main.Dynamics f₀ P Φ ∧
+                              (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ P.f Φ T ε) ∧
+                                (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ P.f T p) ∧
+                                  ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ T k
+@strict_directional : ∀ {T : ℝ} (P : Density T),
+  0 < Directional.constant P T → Secants.Global P ∧ RankTest.S P ∧ ElasticRank.ConditionT P
+negative_example : ∀ (S : ℝ),
+  0 < S →
+    ∃ f₀,
+      HasCompactSupport f₀ ∧
+        ContDiff ℝ (↑⊤) f₀ ∧
+          (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) ∧
+            ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 ∧
+              Markers.Asymmetric f₀ ∧
+                (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+                  ∃ P,
+                    P.f 0 = f₀ ∧
+                      Directional.constant P S < 0 ∧
+                        0 < IntervalChange.sigma₂ P ∧
+                          Returns.Hypotheses Returns.unitWeights P ∧
+                            (∀ (R d : ℝ),
+                                0 < d →
+                                  ∃ C ≥ 0,
+                                    ∀ (r : ℝ),
+                                      0 < r →
+                                        Returns.weighted Returns.unitWeights P R d 1 r ≤
+                                          C * (r ^ 3 * (1 + |Real.log r|))) ∧
+                              ∃ Φ,
+                                ∃ (hΦ : Continuous (Function.uncurry Φ)),
+                                  Main.Dynamics f₀ P Φ ∧
+                                    (∀ (ε : ℝ), 0 < ε → ε < 1 / 12 → RatesOn f₀ P.f Φ S ε) ∧
+                                      (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ P.f S p) ∧
+                                        ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hΦ S k
+def CoulombR12.Directional.constant : {T : ℝ} → Density T → ℝ → ℝ :=
+fun {T} P S => sInf (Directional.quotients P S)
+def CoulombR12.Directional.quotients : {T : ℝ} → Density T → ℝ → Set ℝ :=
+fun {T} P S =>
+  {x |
+    ∃ u, Directional.Trial u S ∧ 0 < Directional.kinetic u S ∧ x = Directional.action P u S / Directional.kinetic u S}
+structure CoulombR12.Directional.Trial (u : ℝ → CoulombR3.Section1.R3) (S : ℝ) : Prop
+number of parameters: 2
+parents:
+  CoulombR12.Directional.Trial.toSquare : Directional.Square u 0 S
+fields:
+  CoulombR12.Directional.Square.int : IntervalIntegrable u MeasureTheory.volume 0 S
+  CoulombR12.Directional.Square.sq : IntervalIntegrable (fun t => ‖u t‖ ^ 2) MeasureTheory.volume 0 S
+  CoulombR12.Directional.Trial.trace : Directional.path u S = 0
+constructor:
+  CoulombR12.Directional.Trial.mk {u : ℝ → CoulombR3.Section1.R3} {S : ℝ} (toSquare : Directional.Square u 0 S)
+    (trace : Directional.path u S = 0) : Directional.Trial u S
+field notation resolution order:
+  CoulombR12.Directional.Trial, CoulombR12.Directional.Square
+structure CoulombR12.Directional.Square (u : ℝ → CoulombR3.Section1.R3) (a b : ℝ) : Prop
+number of parameters: 3
+fields:
+  CoulombR12.Directional.Square.int : IntervalIntegrable u MeasureTheory.volume a b
+  CoulombR12.Directional.Square.sq : IntervalIntegrable (fun t => ‖u t‖ ^ 2) MeasureTheory.volume a b
+constructor:
+  CoulombR12.Directional.Square.mk {u : ℝ → CoulombR3.Section1.R3} {a b : ℝ}
+    (int : IntervalIntegrable u MeasureTheory.volume a b)
+    (sq : IntervalIntegrable (fun t => ‖u t‖ ^ 2) MeasureTheory.volume a b) : Directional.Square u a b
+def CoulombR12.Directional.m : {T : ℝ} → Density T → ℝ → CoulombR3.Section1.R3 → ℝ :=
+fun {T} P t w => ⨅ x, Directional.form (P.J t x) w
+def CoulombR12.IntervalChange.values : {T : ℝ} → Density T → Set ℝ :=
+fun {T} P =>
+  {s |
+    ∃ a ∈ Set.Icc 0 T, ∃ b ∈ Set.Icc 0 T, a < b ∧ ∃ z, s = (↑((b - a)⁻¹ • Exceptional.blockB P a b z)).singularValues 1}
+def CoulombR12.IntervalChange.sigma₂ : {T : ℝ} → Density T → ℝ :=
+fun {T} P => sInf (IntervalChange.values P)
+def CoulombR12.Markers.Asymmetric : (CoulombR3.Section1.PhasePoint → ℝ) → Prop :=
+fun p =>
+  Markers.Trivial (MeasureTheory.Measure.map Prod.fst (CoulombR3.Section1.phaseDensity p)) ∧
+    Markers.Trivial (MeasureTheory.Measure.map Prod.snd (CoulombR3.Section1.phaseDensity p))
+def CoulombR12.Markers.Trivial : MeasureTheory.Measure CoulombR3.Section1.R3 → Prop :=
+fun μ =>
+  ∀ (U : CoulombR3.Section1.R3 ≃ᵢ CoulombR3.Section1.R3),
+    MeasureTheory.Measure.map (⇑U) μ = μ → ∀ (x : CoulombR3.Section1.R3), U x = x
+def CoulombR12.Returns.unitWeights : Returns.Weights :=
+{ θ := fun x => 1, Γ := fun x => 1, θ_lip := Returns.unitWeights._proof_1, Γ_lip := Returns.unitWeights._proof_1,
+  θ_nn := ⋯, order := Returns.unitWeights._proof_2, Γ_le := Returns.unitWeights._proof_2 }
+'CoulombR12.strict_directional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.mean_field_directional' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.negative_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.RadialExample.reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.Dependence.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@OriginalLabels.chapter : ∀ {T ε : ℝ} (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          0 < T →
+            T ≤ 1 →
+              ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+                Q.f 0 = f₀ →
+                  Statement.WeightsExist f₀ Q →
+                    0 < ε →
+                      ε < 1 / 12 →
+                        ∃ c C d,
+                          0 < c ∧
+                            0 < C ∧
+                              0 < d ∧
+                                (∀ (n : ℕ),
+                                    0 < n →
+                                      ∃ H,
+                                        MeasurableSet H ∧
+                                          1 - C * ↑n ^ (-d) ≤ (iid f₀ n).real H ∧
+                                            ∀ x ∈ H,
+                                              SolvesA x ∧
+                                                (∀ (i : Fin n),
+                                                    BoundedVariationOn (fun t => (motion x t i).2) (Set.Icc 0 T) ∧
+                                                      OriginalLabels.total x T i ≤ C) ∧
+                                                  (∑ i, OriginalLabels.labelError Q x i ^ 2) / ↑n ≤ ↑n ^ (-1 + ε) ∧
+                                                    ∀ t ∈ Set.Icc 0 T,
+                                                      c * ↑n ^ (-(1 / 6)) ≤ W₂ Q.f x t ∧
+                                                        W₂ Q.f x t ≤ C * ↑n ^ (-(1 / 6)) ∧
+                                                          energyErrors Q.f x t ≤ ↑n ^ (-(1 / 2) + ε)) ∧
+                                  (∀ (n k : ℕ),
+                                      1 ≤ k →
+                                        ∀ (kn : k ≤ n),
+                                          CoulombR3.Section1.bulkSupOn (variation f₀ Q.f kn) T ≤
+                                            C * ↑n ^ (-d) + C * √(↑k * ↑n ^ (-(1 / 2) + ε / 2))) ∧
+                                    (∀ (p : ℝ), 1 ≤ p → p < 3 → MomentLimit f₀ Q.f T p) ∧
+                                      ∃ (hc : Continuous (Function.uncurry (Statement.coupledFlow Q))),
+                                        ∀ (k : ℕ), 1 ≤ k → PathLimit f₀ hc T k ∧ Consequences.Joint f₀ Q.f T k
+def CoulombR12.Statement.WeightsExist : {T : ℝ} →
+  (CoulombR3.Section1.PhasePoint → ℝ) → CoulombR3.Section2.Background.Picard.Tower.First T → Prop :=
+fun {T} f₀ Q =>
+  ∃ θ Γ,
+    LocallyLipschitz θ ∧
+      LocallyLipschitz Γ ∧
+        (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ θ z ∧ θ z ≤ Γ z ∧ Γ z ≤ 1) ∧
+          Statement.M f₀ θ ∧ Statement.E T (Statement.phase Q) θ Γ ∧ Statement.W T (Statement.phase Q) Γ
+def CoulombR12.OriginalLabels.total : {n : ℕ} → CoulombR3.Section2.Particles.State n → ℝ → Fin n → ℝ :=
+fun {n} x T i =>
+  CoulombR3.Section1.bulkSupOn (fun t => ‖(motion x t i).1‖ + ‖(motion x t i).2‖) T +
+        (eVariationOn (fun t => (motion x t i).2) (Set.Icc 0 T)).toReal +
+      ∑ j ∈ Finset.univ.erase i, OriginalLabels.impulse x T i j +
+    OriginalLabels.inverse x T i
+def CoulombR12.OriginalLabels.inverse : {n : ℕ} → CoulombR3.Section2.Particles.State n → ℝ → Fin n → ℝ :=
+fun {n} x T i => sSup {r | ∃ j, j ≠ i ∧ ∃ t ∈ Set.Icc 0 T, r = (↑n * ‖(motion x t i).1 - (motion x t j).1‖)⁻¹}
+def CoulombR12.OriginalLabels.impulse : {n : ℕ} → CoulombR3.Section2.Particles.State n → ℝ → Fin n → Fin n → ℝ :=
+fun {n} x T i j => (↑n)⁻¹ * ∫ (t : ℝ) in Set.Icc 0 T, (‖(motion x t i).1 - (motion x t j).1‖ ^ 2)⁻¹
+def CoulombR12.OriginalLabels.labelError : {T : ℝ} →
+  {n : ℕ} → CoulombR3.Section2.Background.Picard.Tower.First T → CoulombR3.Section2.Particles.State n → Fin n → ℝ :=
+fun {T} {n} Q x i =>
+  CoulombR3.Section1.bulkSupOn
+    (fun t =>
+      ‖(motion x t i).1 - (Statement.phase Q 0 t (x i)).1‖ + ‖(motion x t i).2 - (Statement.phase Q 0 t (x i)).2‖ +
+        ‖OriginalLabels.primitive Q x i t‖)
+    T
+def CoulombR12.OriginalLabels.primitive : {T : ℝ} →
+  {n : ℕ} →
+    CoulombR3.Section2.Background.Picard.Tower.First T →
+      CoulombR3.Section2.Particles.State n → Fin n → ℝ → CoulombR3.Section1.R3 :=
+fun {T} {n} Q x i t =>
+  ∫ (u : ℝ) in 0..t,
+    deriv (fun s => (motion x s i).2) u - CoulombR3.Section2.Background.selfField Q.f u (motion x u i).1
+def CoulombR12.Consequences.Joint : (CoulombR3.Section1.PhasePoint → ℝ) →
+  (ℝ → CoulombR3.Section1.PhasePoint → ℝ) → ℝ → ℕ → Prop :=
+fun f₀ f T k =>
+  ∀ (δ : ℝ),
+    0 < δ →
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ∀ (kn : k ≤ n),
+          ∀ t ∈ Set.Icc 0 T,
+            CoulombR3.Section4.Quadratic.jointW2 (marginalLaw (CoulombR3.Section1.phaseDensity f₀) kn t)
+                (CoulombR3.Section4.Averages.copies (CoulombR3.Section1.phaseDensity (f t)) k) <
+              δ
+'CoulombR12.OriginalLabels.chapter' depends on axioms: [propext, Classical.choice, Quot.sound]
+@StampJoin.lemma_join : ∀ {V : Type u_1} [inst : Fintype V] {G : SimpleGraph V} {m d : ℕ}
+  {H P Q : CoulombR3.Section2.StampedSubgraph G (Fin m)},
+  P ≤ H →
+    Q ≤ H →
+      Disjoint (CoulombR3.Section2.edgeFinset P) (CoulombR3.Section2.edgeFinset Q) →
+        CoulombR3.Section2.edgeFinset H = CoulombR3.Section2.edgeFinset P ∪ CoulombR3.Section2.edgeFinset Q →
+          ⋯.toFinset.card ≤ d →
+            ∃ a,
+              (∀ (e : Sym2 V), 0 ≤ a e ∧ a e ≤ 2) ∧
+                ∑ e ∈ CoulombR3.Section2.edgeFinset H, a e = CoulombR3.Section2.stampVariation H ∧
+                  (∀ J ≤ H, CoulombR3.Section2.stampVariation J ≤ ∑ e ∈ CoulombR3.Section2.edgeFinset J, a e) ∧
+                    |∑ e ∈ CoulombR3.Section2.edgeFinset P, a e - CoulombR3.Section2.stampVariation P| ≤ 18 * ↑d ∧
+                      |∑ e ∈ CoulombR3.Section2.edgeFinset Q, a e - CoulombR3.Section2.stampVariation Q| ≤ 18 * ↑d ∧
+                        |CoulombR3.Section2.stampVariation H - CoulombR3.Section2.stampVariation P -
+                              CoulombR3.Section2.stampVariation Q| ≤
+                          18 * ↑d
+'CoulombR12.StampJoin.lemma_join' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RemarkDetails.finite_product : ∀ {T R : ℝ} {P : Density T} {μ : MeasureTheory.Measure CoulombR3.Section1.PhasePoint}
+  {w : Returns.Weights} {A m : ℝ},
+  Returns.returnCondition w P →
+    ∀ (S : Returns.Threshold w μ),
+      0 < R →
+        ∀ (L : Finset ℝ),
+          (∀ d ∈ L, 0 < d) →
+            0 < A →
+              0 < m →
+                ∀ (B : ℕ),
+                  ∀ᶠ (n : ℕ) in Filter.atTop,
+                    ∀ j ≤ B,
+                      ∀ (l r : Fin j → ℝ) (K : Fin j → Set CoulombR3.Section1.PhasePoint),
+                        (∀ (i : Fin j), l i ∈ L) →
+                          (∀ (i : Fin j), ↑n ^ (-A) ≤ r i) →
+                            (∀ (i : Fin j), ∀ z ∈ K i, S.s n / 2 ≤ w.Γ z) →
+                              ∏ i, (Returns.tests T R (l i)).real (Returns.restricted P (K i) (r i)) ≤
+                                ↑n ^ (m / 2) * ∏ i, r i ^ 3
+'CoulombR12.RemarkDetails.finite_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+ForceWindow.proposition_bulk_windows : ∀ (B : CoulombR3.Section1.VlasovBackground) (β : ℝ),
+  0 < β →
+    ∃ Cprobe C Csep,
+      0 < Cprobe ∧
+        0 < C ∧
+          0 < Csep ∧
+            ∀ (Cstar : ℝ),
+              0 < Cstar →
+                ∃ C₁,
+                  0 < C₁ ∧
+                    ∀ (γ : ℝ),
+                      β < γ →
+                        γ < 1 / 20 →
+                          ∀ᶠ (N : ℕ) in Filter.atTop,
+                            ∀ {Ω : Type u_1} [inst : MeasurableSpace Ω]
+                              (S : CoulombR3.Section1.CharacteristicSample B N Ω),
+                              S.P.real {ω | ∃ i j, i ≠ j ∧ ‖(S.Z i ω).1 - (S.Z j ω).1‖ < 1 / ↑N} ≤ Csep / ↑N ∧
+                                ∃ E,
+                                  MeasurableSet E ∧
+                                    1 - Real.exp (-↑N ^ γ) ≤ S.P.real E ∧
+                                      ∀ ω ∈ E,
+                                        CoulombR3.Section1.probeAll S (CoulombR3.Section1.bulkKStar β) Cprobe
+                                            (CoulombR3.Section1.dyadicScaleCount N γ)
+                                            (CoulombR3.Section1.dyadicScaleList N γ) ω ∧
+                                          (∀ (i : Fin N), B.f 0 (S.Z i ω) ≠ 0) ∧
+                                            ((∀ (i j : Fin N), i ≠ j → 1 / ↑N ≤ ‖(S.Z i ω).1 - (S.Z j ω).1‖) →
+                                              ∀ (A₀ : ℝ),
+                                                0 < A₀ →
+                                                  A₀ ≤ 1 →
+                                                    ∀ (s : ℝ) (P : CoulombR3.Section1.GroupSystem N),
+                                                      CoulombR3.Section1.IsPhysicalSystem B S ω s P →
+                                                        CoulombR3.Section1.bulkTreeCondition P B.T A₀
+                                                            (CoulombR3.Section1.bulkK0 β) →
+                                                          CoulombR3.Section1.bulkArmCondition P B.T A₀
+                                                              ⌊CoulombR3.Section1.probeLog N⌋₊ Cstar →
+                                                            have G := CoulombR3.Section1.bulkStrongGraph P B.T A₀ β;
+                                                            (∀ (i : Fin N),
+                                                                (CoulombR3.Section1.bulkStrongComponent G i).card ≤
+                                                                  CoulombR3.Section1.bulkK0 β) ∧
+                                                              (∀ (U : Finset (Fin N)),
+                                                                  CoulombR3.Section1.IsUnionOfOneOrTwoStrongComponents G
+                                                                      U →
+                                                                    CoulombR3.Section1.FormsBulkTestGroupOn B P s
+                                                                      (CoulombR3.Section1.bulkKStar β) U) ∧
+                                                                (∀ (i : Fin N) (A : Finset (Fin N)),
+                                                                    i ∉ A →
+                                                                      (∀ (j : Fin N), G.Adj i j → j ∈ A) →
+                                                                        A.card < 2 * CoulombR3.Section1.bulkK0 β →
+                                                                          ∀ t ∈ Set.Icc 0 s,
+                                                                            ‖∫ (u : ℝ) in 0..t, ⋯‖ ≤
+                                                                              C₁ * CoulombR3.Section1.probeLog N *
+                                                                                  √(CoulombR3.Section1.probeH N) *
+                                                                                CoulombR3.Section1.bulkRho N γ t) ∧
+                                                                  (∀ (i : Fin N),
+                                                                      BoundedVariationOn (P.v i) (Set.Icc 0 s) ∧
+                                                                        CoulombR3.Section1.bulkSupOn (fun t => ⋯ + ⋯)
+                                                                                  s +
+                                                                                (eVariationOn (P.v i)
+                                                                                    (Set.Icc 0 s)).toReal +
+                                                                              ∑ j ∈ Finset.univ.erase i,
+                                                                                P.I_int i j (Set.Icc 0 s) +
+                                                                            CoulombR3.Section1.bulkMaxPairInverseSep P i
+                                                                              s ≤
+                                                                          C) ∧
+                                                                    (∀ b ∈ Set.Icc 0 s,
+                                                                        ∃ r,
+                                                                          CoulombR3.Section1.bulkRho N γ b ≤
+                                                                              CoulombR3.Section1.dyadicScaleList N γ r ∧
+                                                                            CoulombR3.Section1.dyadicScaleList N γ r ≤
+                                                                              2 * CoulombR3.Section1.bulkRho N γ b) ∧
+                                                                      ∀ (i : Fin N) (U : Finset (Fin N)),
+                                                                        CoulombR3.Section1.IsBulkAdmissible G
+                                                                            (CoulombR3.Section1.bulkK0 β) i U →
+                                                                          ∀ (a b : ℝ),
+                                                                            0 ≤ a →
+                                                                              a ≤ b →
+                                                                                b ≤ s →
+                                                                                  b - a ≤ CoulombR3.Section1.probeH N →
+                                                                                    ⋯)
+'CoulombR12.ForceWindow.proposition_bulk_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure CoulombR12.Returns.Hypotheses {T : ℝ} (W : Returns.Weights) (P : Density T) : Prop
+number of parameters: 3
+fields:
+  CoulombR12.Returns.Hypotheses.mass : Returns.massCondition W (CoulombR3.Section1.phaseDensity (P.f 0))
+  CoulombR12.Returns.Hypotheses.elastic : Returns.elasticCondition W P
+  CoulombR12.Returns.Hypotheses.returns : Returns.returnCondition W P
+constructor:
+  CoulombR12.Returns.Hypotheses.mk {T : ℝ} {W : Returns.Weights} {P : Density T}
+    (mass : Returns.massCondition W (CoulombR3.Section1.phaseDensity (P.f 0))) (elastic : Returns.elasticCondition W P)
+    (returns : Returns.returnCondition W P) : Returns.Hypotheses W P
+def CoulombR12.DirichletDetails.c : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → ℝ :=
+fun {T} Q => sInf (DirichletDetails.ratios Q)
+def CoulombR12.DirichletDetails.ratios : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Set ℝ :=
+fun {T} Q =>
+  {r |
+    ∃ y,
+      DirichletDetails.Dirichlet T y ∧
+        (∃ t ∈ Set.Icc 0 T, y t ≠ 0) ∧ r = DirichletDetails.formIntegral Q y / ∫ (t : ℝ) in 0..T, ‖deriv y t‖ ^ 2}
+def CoulombR12.AmbientDetails.S : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Prop :=
+fun {T} Q =>
+  ∀ a ∈ Set.Icc 0 T,
+    ∀ b ∈ Set.Icc 0 T,
+      a < b →
+        ∀ (x v : CoulombR3.Section1.R3), (x, v) ∈ tsupport (Q.f a) → 2 ≤ Shooting.rank (AmbientDetails.B Q a b x v)
+def CoulombR12.AmbientDetails.J : {T : ℝ} →
+  CoulombR3.Section2.Background.Picard.Tower.First T →
+    ℝ → ElasticRank.Data → ElasticRank.Data →L[ℝ] CoulombR3.Section1.R3 :=
+fun {T} Q a z => fderivWithin ℝ (AmbientDetails.F Q a) (Set.univ ×ˢ Set.Icc 0 T) z
+def CoulombR12.AmbientDetails.elastic : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Prop :=
+fun {T} Q =>
+  ∀ a ∈ Set.Icc 0 T,
+    ∀ b ∈ Set.Icc 0 T,
+      a < b →
+        ∀ (x v w u u' : CoulombR3.Section1.R3),
+          (x, v) ∈ tsupport (Q.f a) →
+            (x, w) ∈ tsupport (Q.f a) →
+              v + w = u + u' →
+                ‖v - w‖ = ‖u - u'‖ →
+                  u ≠ u' →
+                    AmbientDetails.F Q a ((x, u, u'), b) = 0 → 2 ≤ Shooting.rank (AmbientDetails.J Q a ((x, u, u'), b))
+def CoulombR12.GeometricCriteria.Strict : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Prop :=
+fun {T} Q =>
+  (∀ a ∈ Set.Icc 0 T,
+      ∀ b ∈ Set.Icc 0 T, a < b → ∀ (x v : CoulombR3.Section1.R3), Function.Injective ⇑(AmbientDetails.B Q a b x v)) ∧
+    AmbientDetails.S Q ∧ AmbientDetails.elastic Q
+def CoulombR12.GeometricCriteria.EndpointBounds : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Prop :=
+fun {T} Q =>
+  (∀ (d : ℝ),
+      0 < d →
+        ∃ l,
+          0 < l ∧
+            ∀ a ∈ Set.Icc 0 T,
+              ∀ b ∈ Set.Icc 0 T,
+                d ≤ |b - a| →
+                  ∀ (x v w : CoulombR3.Section1.R3), l * (T - |b - a|) * ‖w‖ ≤ ‖(AmbientDetails.B Q a b x v) w‖) ∧
+    (∀ (R d : ℝ),
+        0 < d →
+          ∃ l,
+            0 < l ∧
+              ∀ a ∈ Set.Icc 0 T,
+                ∀ b ∈ Set.Icc 0 T,
+                  d ≤ |b - a| → ∀ (x v : CoulombR3.Section1.R3), ‖x‖ ≤ R → ‖v‖ ≤ R → l ≤ ‖AmbientDetails.B Q a b x v‖) ∧
+      (∀ a ∈ Set.Icc 0 T,
+          ∀ b ∈ Set.Icc 0 T,
+            b ≠ a →
+              |b - a| < T →
+                ∀ (x : CoulombR3.Section1.R3),
+                  IsProperMap (EndpointDetails.X Q a b x) ∧ Function.Bijective (EndpointDetails.X Q a b x)) ∧
+        (∀ (R d : ℝ),
+            0 < R →
+              0 < d →
+                ∃ C,
+                  0 ≤ C ∧
+                    ∀ a ∈ Set.Icc 0 T,
+                      ∀ b ∈ Set.Icc 0 T,
+                        d ≤ |b - a| →
+                          ∀ (x y : CoulombR3.Section1.R3),
+                            ‖x‖ ≤ R →
+                              ∀ (p : ℝ),
+                                0 < p →
+                                  MeasureTheory.volume.real (EndpointDetails.target Q a b R p x y) ≤
+                                    C * EndpointDetails.price p (T - |b - a|)) ∧
+          ∀ (R d : ℝ),
+            0 < R →
+              0 < d →
+                ∃ C,
+                  0 ≤ C ∧
+                    ∀ (p : ℝ),
+                      0 < p →
+                        Statement.integralW T (Statement.phase Q) (fun x => 1) R d 1 p ≤
+                          C * (p ^ 3 * (1 + |Real.log p|))
+def CoulombR12.SupportDetails.Bounds : {T : ℝ} → CoulombR3.Section2.Background.Picard.Tower.First T → Prop :=
+fun {T} Q =>
+  ∃ r δ,
+    0 < r ∧
+      0 < δ ∧
+        (∀ a ∈ Set.Icc 0 T,
+            ∀ (x v w u u' : CoulombR3.Section1.R3),
+              SupportDetails.inTube Q (r / 2) a x v →
+                Returns.scattering v w u u' →
+                  ‖v - w‖ ≤ δ → SupportDetails.inTube Q r a x u ∧ SupportDetails.inTube Q r a x u') ∧
+          ∀ (R d : ℝ),
+            0 < R →
+              0 < d →
+                ∃ C,
+                  0 ≤ C ∧
+                    ∀ (p : ℝ),
+                      0 < p →
+                        (Returns.tests T R d).real (SupportDetails.ordinary Q r p) ≤ C * (p ^ 3 * (1 + |Real.log p|)) ∧
+                          (Returns.tests T R d).real (SupportDetails.outgoing Q r R d p) ≤ C * p ^ 2 ∧
+                            (Returns.seeds T R).real (SupportDetails.returnSet Q r R d p) ≤ C * p
+GeometricCriteria.remark_D : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            ∀ (T : ℝ),
+              0 ≤ T →
+                ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+                  Q.f 0 = f₀ →
+                    (0 < DirichletDetails.c Q → GeometricCriteria.Strict Q) ∧
+                      (0 ≤ DirichletDetails.c Q →
+                        GeometricCriteria.EndpointBounds Q ∧
+                          (Statement.M f₀ fun x => 1) ∧
+                            (Statement.E T (Statement.phase Q) (fun x => 1) fun x => 1) ∧
+                              (Statement.W T (Statement.phase Q) fun x => 1) ∧ GeometricCriteria.Conclusion f₀ Q)
+GeometricCriteria.remark_S : ∀ (f₀ : CoulombR3.Section1.PhasePoint → ℝ),
+  HasCompactSupport f₀ →
+    C11.Regular f₀ →
+      (∀ (z : CoulombR3.Section1.PhasePoint), 0 ≤ f₀ z) →
+        ∫ (z : CoulombR3.Section1.PhasePoint), f₀ z = 1 →
+          (∀ (n : ℕ), 0 < n → ∀ᵐ (x : CoulombR3.Section2.Particles.State n) ∂iid f₀ n, SolvesA x) ∧
+            ∀ (T : ℝ),
+              0 ≤ T →
+                ∀ (Q : CoulombR3.Section2.Background.Picard.Tower.First T),
+                  Q.f 0 = f₀ →
+                    (AmbientDetails.S Q →
+                        ∀ a ∈ Set.Icc 0 T,
+                          ∀ b ∈ Set.Icc 0 T,
+                            a < b →
+                              ∀ (x u u' : CoulombR3.Section1.R3),
+                                (x, u) ∈ tsupport (Q.f a) ∨ (x, u') ∈ tsupport (Q.f a) →
+                                  2 ≤ Shooting.rank (AmbientDetails.J Q a ((x, u, u'), b))) ∧
+                      (AmbientDetails.S Q →
+                        AmbientDetails.elastic Q → SupportDetails.Bounds Q ∧ GeometricCriteria.Conclusion f₀ Q)
+'CoulombR12.GeometricCriteria.remark_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoulombR12.GeometricCriteria.remark_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Consequences.corollaries : ∀ {T : ℝ} (I : C11.Datum) (P : Density T),
+  P.f 0 = I.p →
+    0 < T →
+      ∀ (W : Returns.Weights),
+        Returns.Hypotheses W P →
+          ∃ Φ,
+            ∃ (hΦ : Continuous (Function.uncurry Φ)),
+              Main.Dynamics I.p P Φ ∧
+                (∀ (ε : ℝ),
+                    0 < ε →
+                      ε < 1 / 12 →
+                        Conclusions I.p P.f hΦ T ε ∧
+                          ∀ (m : ℕ → ℕ),
+                            ((fun n => ↑(m n)) =o[Filter.atTop] fun n => ↑n ^ ((1 - ε) / 2)) →
+                              ∀ (δ : ℝ),
+                                0 < δ →
+                                  ∀ᶠ (n : ℕ) in Filter.atTop,
+                                    1 ≤ m n →
+                                      ∀ (u : m n ≤ n), CoulombR3.Section1.bulkSupOn (variation I.p P.f u) T < δ) ∧
+                  (∀ (δ : ℝ),
+                      0 < δ →
+                        Filter.Tendsto (fun n => (iid I.p n).real {x | δ ≤ CoulombR3.Section1.bulkSupOn (W₂ P.f x) T})
+                          Filter.atTop (nhds 0)) ∧
+                    (∀ (k : ℕ), Consequences.Joint I.p P.f T k) ∧
+                      ∀ (n : ℕ),
+                        2 ≤ n →
+                          ∀ (i : Fin n),
+                            CoulombR3.Section4.Marginal.tv (MeasureTheory.Measure.map (PathLaw.actual T i) (iid I.p n))
+                                (MeasureTheory.Measure.map (reference hΦ T) (CoulombR3.Section1.phaseDensity I.p)) =
+                              1
+@Consequences.empirical : ∀ {T ε : ℝ} {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint}
+  {f₀ : CoulombR3.Section1.PhasePoint → ℝ} {f : ℝ → CoulombR3.Section1.PhasePoint → ℝ}
+  [MeasureTheory.IsProbabilityMeasure (CoulombR3.Section1.phaseDensity f₀)],
+  0 ≤ T →
+    RatesOn f₀ f Φ T ε →
+      ∀ (δ : ℝ),
+        0 < δ →
+          Filter.Tendsto (fun n => (iid f₀ n).real {x | δ ≤ CoulombR3.Section1.bulkSupOn (W₂ f x) T}) Filter.atTop
+            (nhds 0)
+@Consequences.growing : ∀ {T ε : ℝ} {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint}
+  {f₀ : CoulombR3.Section1.PhasePoint → ℝ} {f : ℝ → CoulombR3.Section1.PhasePoint → ℝ},
+  RatesOn f₀ f Φ T ε →
+    ∀ (m : ℕ → ℕ),
+      ((fun n => ↑(m n)) =o[Filter.atTop] fun n => ↑n ^ ((1 - ε) / 2)) →
+        ∀ (δ : ℝ),
+          0 < δ →
+            ∀ᶠ (n : ℕ) in Filter.atTop, 1 ≤ m n → ∀ (u : m n ≤ n), CoulombR3.Section1.bulkSupOn (variation f₀ f u) T < δ
+@PathLaw.one_label : ∀ {n : ℕ} {T : ℝ} {P : Density T}
+  {Φ : ℝ → CoulombR3.Section1.PhasePoint → CoulombR3.Section1.PhasePoint} (I : C11.Datum)
+  (hΦ : Continuous (Function.uncurry Φ)),
+  0 < T →
+    Main.Dynamics I.p P Φ →
+      2 ≤ n →
+        ∀ (i : Fin n),
+          CoulombR3.Section4.Marginal.tv (MeasureTheory.Measure.map (PathLaw.actual T i) (iid I.p n))
+              (MeasureTheory.Measure.map (reference hΦ T) (CoulombR3.Section1.phaseDensity I.p)) =
+            1
+def CoulombR3.Section4.Quadratic.jointW2 : {k : ℕ} →
+  MeasureTheory.Measure (CoulombR3.Section2.Particles.State k) →
+    MeasureTheory.Measure (CoulombR3.Section2.Particles.State k) → ℝ :=
+fun {k} μ ν => √(CoulombR3.Section4.Quadratic.infCost CoulombR3.Section4.Quadratic.jointSq μ ν)
+def CoulombR3.Section4.Quadratic.jointSq : {k : ℕ} →
+  CoulombR3.Section2.Particles.State k → CoulombR3.Section2.Particles.State k → ℝ :=
+fun {k} x y => ∑ i, CoulombR3.Section4.Quadratic.sq (x i) (y i)
+@RemarkDetails.exponent : ∀ {γ : ℝ}, γ < (19 - √265) / 16 → (3 / 2 < 6 / (3 + 2 * γ) ↔ 0 < 3 + 2 * γ)
+@RemarkDetails.positive_exponent : ∀ {γ : ℝ}, γ < (19 - √265) / 16 → 0 < 6 / (3 + 2 * γ) → 3 / 2 < 6 / (3 + 2 * γ)
+'CoulombR12.RemarkDetails.exponent' depends on axioms: [propext, Classical.choice, Quot.sound]

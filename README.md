@@ -1,38 +1,52 @@
-# CoulombR3
+# Coulomb mean-field limit in Lean 4
 
-A Lean 4 formalization of the mean-field limit for the three-dimensional repulsive Coulomb system.
+[Release 2 · Coulomb R12](https://github.com/d3c9dent/coulomb-r3-lean-/releases/tag/v2.0.0) formalizes the mean-field limit for the three-dimensional repulsive Coulomb system under weighted return conditions. The dynamics have no force cutoff and the initial law is an independent product.
 
-The main result is [`CoulombR3.mean_field_limit`](CoulombR3/Section4/MainTheorem.lean#L62).
-It assumes a smooth, compactly supported, nonnegative initial density of mass one and uses independent, identically distributed initial data. On a positive time window it gives rates for (0 < ε < 1/12), moment limits for (1 ≤ p < 3), and path limits for each fixed positive number of labels.
+## Theorem A
+
+Read the [expanded statement](CoulombR12/Manuscript.lean#L24) or inspect the [types and definitions printed by Lean](evidence/Theorem.log). The global almost-sure collision-free assertion precedes the choice of time interval and weights. On any finite classical interval, the limit assumes the initial mass, elastic scattering and weighted return conditions (M, E, W).
+
+The same high-probability event controls the trajectory error, two-sided Wasserstein bounds, speeds, separation and energy errors. The theorem also gives unconditional moment convergence for 1 ≤ p < 3, marginal total variation bounds and convergence of fixed labelled trajectories. The [proof of the normalized weighted estimate](CoulombR12/Convergence/Full.lean#L37) supplies the rate input internally.
+
+The [manuscript index](paper-index.md) and [TSV table](paper-index.tsv) link the mathematical claims to Lean declarations. The index records human review of the correspondence. The kernel checks the formal statements and proofs. The original [R3 theorem](CoulombR3/Section4/MainTheorem.lean#L62) and its 1,807 modules are unchanged from [the previous revision](https://github.com/d3c9dent/coulomb-r3-lean-/tree/28eb53a2cfd3b775905ef0efbb24108e4f95ff5c).
 
 ## Build
 
-Install [elan](https://github.com/leanprover/elan) and Git. The first run needs network access. Run these commands from a terminal with Lean and Lake on your PATH.
+Install [elan](https://github.com/leanprover/elan) and Git. The toolchain is Lean 4.37.0-rc2. The [lockfile](lake-manifest.json) pins Mathlib and eight other dependencies. The first run needs network access.
 
 ```sh
-git clone https://github.com/d3c9dent/coulomb-r3-lean-.git
+git clone --branch v2.0.0 https://github.com/d3c9dent/coulomb-r3-lean-.git
 cd coulomb-r3-lean-
 lake exe cache get
-lake build
-lake env lean audit/AuditCoulombOnly.lean
+lake build CoulombR12
+lake env lean audit/Theorem.lean
 ```
 
-[Lean](lean-toolchain) is pinned to 4.37.0-rc2. [Lake](lakefile.toml) pins Mathlib to `9f5e3ee2890d150b4b0cd169c90365256c03287b`. Keep [the lockfile](lake-manifest.json) unchanged to reproduce this version. The cache covers dependencies. Lake builds the project modules from source.
+The Lake package retains its name `CoulombR3` for existing dependents. The default target is now `CoulombR12`. Use `lake build CoulombR3` to build just the earlier library.
 
 ## Verify
 
-For a complete check, run the following command in a fresh clone **before** opening it in a Lean editor or running Lake. It requires Python 3.9 or later and uses only the standard library.
+For offline source and import checks, run `python3 scripts/verify_r12.py --sources-only`. For a clean build and all nine Lean audits, use a fresh clone before building the project or opening it in an editor. Python 3.9 or later is required. Allow roughly 50 GiB for the project build in addition to dependencies and caches.
 
 ```sh
-python3 scripts/verify.py --fresh
+lake exe cache get
+python3 scripts/verify_r12.py
 ```
 
-If `.lake` already exists, omit `--fresh`. The script checks the input hashes, import graph, dependency revisions and search paths, builds the library, audits the axioms, checks the expanded theorem statement and runs kernel replay. It writes logs and a summary under `verification/`. Expect a final status of `PASS`. The [root module](CoulombR3.lean) imports the library from [Sections 1–4](CoulombR3/).
-
-For an offline check of the pinned files and import graph alone, run `python3 scripts/verify.py --sources-only`. This does not invoke Lean. The [hashes](inputs.sha256) identify the published inputs and will change if you edit the sources.
+The verifier checks [input hashes](r12-inputs.sha256), import reachability, dependency revisions, build coverage, types, axioms and kernel replay. Logs go under `verification/R12/`. The R3-only verifier remains available as `python3 scripts/verify.py --fresh` in a separate fresh clone.
 
 ## Verification record
 
-A clean build of the same Lean sources, audit scripts and pinned configuration checked 1,807 project modules and audited 26,435 declarations. The reported axioms were `propext`, `Classical.choice` and `Quot.sound`. Kernel replay checked 26,400 declarations and skipped 35 execution helpers. No theorem or dependency of the main theorem was skipped.
+The [standalone verification archive](https://github.com/d3c9dent/coulomb-r3-lean-/releases/download/v2.0.0/CoulombR12-checked.zip) includes the exact verification configuration, full logs, offline proof map and reproduction scripts. Check its [SHA-256](https://github.com/d3c9dent/coulomb-r3-lean-/releases/download/v2.0.0/CoulombR12-checked.zip.sha256) before extraction. In the extracted directory, run `python3 scripts/check.py` to inspect the recorded evidence or `python3 scripts/verify.py` to rebuild and repeat the audits. The archive uses the original verification package name `ColdMeanField`. Its R12 and R3 Lean sources, nine Lean audits, toolchain and dependency revisions match the Git release.
 
-The [expanded statement](audit/CheckStatement.lean) lets readers inspect the hypotheses and conclusions separately. Lean checks the formal statements. Assessing their correspondence with an informal mathematical argument requires separate review.
+| Check | Recorded result |
+|---|---|
+| [Clean build and audits](evidence/commands.tsv) | 4,097 R12 and 1,807 R3 modules |
+| [Main theorem](evidence/DependencyReplay.log) | 35,196 declarations replayed, zero skipped |
+| [All theorem dependencies](evidence/AllTheorems.log) | 43,735 theorems, zero unsafe or partial dependencies |
+| [Full replay](evidence/ReplayAll.log) | 59,639 declarations including 51 compiler helpers, zero skipped |
+| [Axioms](evidence/Axioms.log) | Only `propext`, `Classical.choice` and `Quot.sound` |
+
+[Summary](evidence/summary.json) · [Kernel replay code](audit/ReplayAll.lean) · [Import comparison](audit/CompareImports.lean)
+
+The isolated main import and the full library have identical dependency types. One existing R3 theorem has [two proofs](evidence/ImportDiagnosis.txt) selected by import order. Both were checked independently by the kernel.

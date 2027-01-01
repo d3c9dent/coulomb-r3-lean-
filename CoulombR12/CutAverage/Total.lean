@@ -1,0 +1,82 @@
+import CoulombR12.CutAverage.Root
+
+/-! Combine the conditional pin estimate with both endpoint volumes by Tonelli. -/
+open Set MeasureTheory Filter Function Metric
+open scoped BigOperators Classical ENNReal NNReal Topology Sym2
+open CoulombR3 CoulombR3.Section1 CoulombR3.Section2
+namespace CoulombR12.CutAverage
+noncomputable section
+set_option maxHeartbeats 2300000
+set_option synthInstance.maxHeartbeats 80000
+
+universe u v
+
+open CoulombR3.Section3 Section2.Particles Diagonal Orbit Coordinates
+open Sync PinMoment Repeat
+open Passages Passages.Angles
+open Coordinates.Range (Scene Order Branch)
+open TreeVolume (Ed Times label scene putTimes put_eq put_out buffer Orientation Related point)
+open Volume (paired tagged Realizes laws)
+open Measured (Data Ready times points)
+open Seeds (internal read graphOf Inner)
+open Interior (innerLaw)
+open Specification (Route Seat)
+open TreeVolume (project pack pre)
+open Returns (Force growth growth_pos growth_one)
+open CoreForce (Follows)
+open KeplerVolume (clock)
+open DoubleVisit (ValidPin)
+open scoped CoulombR12.Volume
+attribute [local instance high] Replay.liveEq
+attribute [local irreducible] Density.move Force.go
+variable {a σ d v r q B : ℝ} {w : Coordinates.Range} {F : FlowData a σ} {n : ℕ}
+    {H : Full n} {a₀ : Route w H} {P : GroupSystem n} {V : Fin n → Force σ}
+    {x₀ y₀ : H.verts} {j : Ed a₀.q}
+    {v₁ : Times a₀.q} {y₁ : Phases (Ed a₀.q) × PhasePoint}
+open Restoration (linkAt no_repeat)
+open WindowTest (Ring)
+open VelocityTest (code)
+variable {N i l m : ℕ} {p : Sym2 (Fin n)} {u x y : a₀.J.verts} {a₁ : Ed a₀.q}
+open CutPath (Line vertex chord edge)
+open OtherLarge (tip foot)
+open RootMove (Space recorded Chart DataAt)
+open CutWindow (gap Close)
+variable {X Y : Fin n → PhasePoint} {g g' : Ed a₀.q → RoughPin}
+    {z : PhasePoint × PhasePoint} {f : Chart a₀} {s t c : ℝ} {i₀ l₀ : Fin n}
+    {d₀ : Line a₀ N} {b : Space a₀}
+open Returns.Chart (Twin)
+open AnchorMeasure (allows amount amount_meas roots integrate)
+open Interior (size size_center)
+open CutControl (ends Fits Large Aligned Allowed)
+variable {τ : ℝ} {L : Volume.Shell a₀.q} {A : Graph.Settings} {cal : Calibration F.base}
+    {ν : Ed a₀.q → Measure RoughPin} [∀ j, SigmaFinite (ν j)]
+    {E : Set (Space a₀)} {K : Set Twin} {M M₁ : ℝ≥0∞}
+    {B : Type} [MeasurableSpace B] [StandardBorelSpace B]
+    {s₀ : Set B} {record : B → Space a₀} {initial : B → Fin n → PhasePoint}
+
+variable (control : ∀ h ∈ s₀,
+    dist (f.run (record h)) (initial h (vertex d₀ 0)) ≤ RootMove.step F (N+1)*r)
+    (ms : MeasurableSet s₀) (mr : Measurable record) (mi : Measurable initial)
+    (mk : MeasurableSet K)
+    (adm : ∀ z, allows ν (internal a₀) 0 M (row s₀ record initial d₀ r z))
+include control ms mr mi mk adm
+
+theorem integrate_all :
+    size r ^ 2 * innerLaw ν (internal a₀) (whole s₀ record initial d₀ r K) ≤
+      price F N r * M * volume K := by
+  obtain ⟨U,mU,seen,cost⟩ := transfer ν ms mr mi mk r d₀
+  apply cost.trans
+  rw [Measure.prod_apply mU,←lintegral_indicator_const mk]
+  apply lintegral_mono
+  intro x
+  by_cases h : x ∈ K
+  · rw [indicator_of_mem h]
+    exact inner control (measurable_prodMk_left mU)
+      (fun y l => (seen x y l).2) (adm x)
+  have e : Prod.mk x ⁻¹' U = ∅ := Set.eq_empty_of_forall_notMem fun y m => h (seen x y m).1
+  dsimp only
+  rw [e,measure_empty]
+  exact bot_le
+
+end
+end CoulombR12.CutAverage

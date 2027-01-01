@@ -1,0 +1,31 @@
+category	file	line	source
+binder	CoulombR12/AnchorMeasure/Single.lean	66	(admit : ∀ p q, allows (laws w cal A v L a₀.F) (internal a₀ \ {j}) 0 Y
+use	CoulombR12/AnchorMeasure/Single.lean	69	include r₀ pr mem mU one admit in
+use	CoulombR12/AnchorMeasure/Single.lean	84	exact fixed r₀ pr mem m (one p) q (admit p q)
+use	CoulombR12/AnchorMeasure/Single.lean	91	include r₀ pr mem mU one admit in
+use	CoulombR12/AnchorMeasure/Single.lean	98	exact lintegral_mono fun p => conditional r₀ pr mem mU one admit p _
+binder	CoulombR12/AnchorMeasure/Total.lean	62	(admit : ∀ p, allows (laws w cal A v L a₀.F) (internal a₀ \ {j}) 0 Y
+use	CoulombR12/AnchorMeasure/Total.lean	65	include r₀ price pair mem lim pr mU both admit in
+use	CoulombR12/AnchorMeasure/Total.lean	88	exact paired_section r₀ lim pr mem pair (measurable_prodMk_left mU) (both p) (admit p)
+use	CoulombR12/CycleDates/Gap.lean	135	obtain ⟨u,q⟩ := admit caps pay info z full r
+declaration	CoulombR12/CycleDates/Request.lean	107	theorem admit (r : Rule F A a₀ obs.hn (obs.hc z.x) o) :
+declaration	CoulombR12/Fan/Admit.lean	34	def admit (F : FlowData a T) (J : Set PhasePoint) (R d : ℝ) (n : ℕ)
+use	CoulombR12/Fan/Admit.lean	42	| k+1 => if admit F J R d n e k then path F J e.time ψ n (left e) (right e) k else ∅
+use	CoulombR12/Fan/Family.lean	36	valid : ∀ k, (k = 0 → i ≠ j) → admit F J R d n e k
+use	CoulombR12/Fan/Pass.lean	115	(k : ℕ) (t : k = 0 → i ≠ j) : admit F J R d n e k := by
+binder	CoulombR12/IsolatedDate/Theorem.lean	41	(admit : ∀ w, f w ≠ 0 → Admits F K C d D r Q p q A P U w (f w)) :
+use	CoulombR12/IsolatedDate/Theorem.lean	47	exact a _ _ (admit w z)
+binder	CoulombR12/Launch/Velocity.lean	82	(admit : MapsTo (translate f) E (event P K d p s X Z)) :
+use	CoulombR12/Launch/Velocity.lean	88	refine (measure_mono (show E ⊆ translate f ⁻¹' event P K d p s X Z from admit)).trans
+binder	CoulombR12/Retiming/Decision.lean	71	intro z U ν _ μ _ mass E me admit
+use	CoulombR12/Retiming/Decision.lean	73	(fun e m => hc e (Finset.mem_filter.mp m).1) me admit).trans
+binder	CoulombR12/Retiming/Decision.lean	76	intro z U ν _ μ _ mass E me admit
+use	CoulombR12/Retiming/Decision.lean	77	obtain ⟨dom,sup,dyn⟩ := admit
+binder	CoulombR12/Short/Decision.lean	89	intro z U ν _ μ _ mass E me admit
+use	CoulombR12/Short/Decision.lean	90	exact (selected (b:=based b z) (U:=U) (μ:=μ) plan f mass p P hc me admit).trans
+binder	CoulombR12/Short/Decision.lean	93	intro z U ν _ μ _ mass E me admit
+use	CoulombR12/Short/Decision.lean	94	obtain ⟨dom,sup,dyn⟩ := admit
+declaration	CoulombR3/Section3/SpeedCover.lean	70	lemma admit (ok : Scale r B A P) (hit : alarm r B A ρ h hn hc)
+use	CoulombR3/Section3/SpeedTheorem.lean	46	(fun pr hit => admit u pr num row (t _ pr.pref) hit a)
+declaration	CoulombR3/Section3/SpreadAdmit.lean	55	lemma admit (v : large r B A b₀ η k i j hn hc) :
+use	CoulombR3/Section3/SpreadTheorem.lean	67	admit num ix et run pb pr (pres _ pr.pref) (lic _ pr.pref) sample bd (sc _ pr.pref) fl en hit)

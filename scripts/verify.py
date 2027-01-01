@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify this release with Lake, Lean and Python's standard library."""
+"""Verify the original R3 library with Lake, Lean and Python's standard library."""
 
 import argparse
 import datetime as dt
@@ -149,9 +149,10 @@ def verify():
     prior = sorted(LIB.rglob("CoulombR3*.olean")) + sorted((LIB / "CoulombR3").rglob("*.olean"))
     require(not args.fresh or not prior, "Prebuilt local modules appeared before the build")
     print(f"Project oleans before build: {len(set(prior))}", flush=True)
-    build = run(out, "build", "lake", "--no-ansi", "--no-cache", "--log-level=error", "build")
+    build = run(out, "build", "lake", "--no-ansi", "--no-cache", "--log-level=error", "build", "CoulombR3")
     artifacts = {p.relative_to(LIB).with_suffix("").as_posix().replace("/", "."): p
-                 for p in LIB.rglob("*.olean")}
+                 for p in LIB.rglob("*.olean")
+                 if p.relative_to(LIB).parts[0] in ("CoulombR3.olean", "CoulombR3")}
     require(set(artifacts) == set(modules), "Built modules and sources differ")
     for n, p in artifacts.items():
         require(p.is_file() and p.stat().st_size > 0 and p.resolve() == p, "Missing or linked " + n)

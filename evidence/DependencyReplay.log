@@ -1,0 +1,15 @@
+Dependency closure of CoulombR12.paper_statement
+35196 declarations, 26989 theorems, 3893 project modules.
+R12 16132, R3 19064, partial 0, unsafe 0, project axioms 0.
+Uses CoulombR12.paper_statement
+Uses CoulombR12.theorem_A
+Uses CoulombR12.mean_field_limit
+Uses CoulombR12.C11.realize
+Uses CoulombR12.Statement.conditions_iff
+Uses CoulombR12.Statement.weighted_eq
+Uses CoulombR12.Statement.singleton
+Uses CoulombR12.weighted_of_rates
+Uses CoulombR12.Rates.normalizedWeighted
+Uses CoulombR12.Rates.proposition_rates
+Kernel replay passed for the full proof closure of CoulombR12.paper_statement.
+All 35196 declaration types and bodies agree. Skipped 0.
